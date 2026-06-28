@@ -1,0 +1,61 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36705.20 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "database", "database", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "myspace.database", "myspace.database\myspace.database.csproj", "{EE2A80C0-C5F2-4426-D544-EA0131FCA0AD}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+		Directory.Build.props = Directory.Build.props
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "application", "application", "{3CD5C1D4-C994-40F3-B3F9-A4BF2A63817B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "shared", "shared", "{966F0AC7-9ED2-4663-816A-2C133CF66A1A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "myspace.application", "myspace.application\myspace.application.csproj", "{15F67906-EDF9-471A-98D1-455C55D0CBA9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "myspace.domain", "myspace.domain\myspace.domain.csproj", "{E38DFD7B-1BBB-4A7E-84F6-69FC0CD2C18D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "myspace.shared", "myspace.shared\myspace.shared.csproj", "{7C774FA5-95D9-449C-BB09-8CA2168A7E5D}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EE2A80C0-C5F2-4426-D544-EA0131FCA0AD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EE2A80C0-C5F2-4426-D544-EA0131FCA0AD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EE2A80C0-C5F2-4426-D544-EA0131FCA0AD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EE2A80C0-C5F2-4426-D544-EA0131FCA0AD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{15F67906-EDF9-471A-98D1-455C55D0CBA9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{15F67906-EDF9-471A-98D1-455C55D0CBA9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{15F67906-EDF9-471A-98D1-455C55D0CBA9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{15F67906-EDF9-471A-98D1-455C55D0CBA9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E38DFD7B-1BBB-4A7E-84F6-69FC0CD2C18D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E38DFD7B-1BBB-4A7E-84F6-69FC0CD2C18D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E38DFD7B-1BBB-4A7E-84F6-69FC0CD2C18D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E38DFD7B-1BBB-4A7E-84F6-69FC0CD2C18D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7C774FA5-95D9-449C-BB09-8CA2168A7E5D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C774FA5-95D9-449C-BB09-8CA2168A7E5D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C774FA5-95D9-449C-BB09-8CA2168A7E5D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C774FA5-95D9-449C-BB09-8CA2168A7E5D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{EE2A80C0-C5F2-4426-D544-EA0131FCA0AD} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{15F67906-EDF9-471A-98D1-455C55D0CBA9} = {3CD5C1D4-C994-40F3-B3F9-A4BF2A63817B}
+		{E38DFD7B-1BBB-4A7E-84F6-69FC0CD2C18D} = {3CD5C1D4-C994-40F3-B3F9-A4BF2A63817B}
+		{7C774FA5-95D9-449C-BB09-8CA2168A7E5D} = {966F0AC7-9ED2-4663-816A-2C133CF66A1A}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {065ECCE4-38BA-46B5-B9D3-3C132C26DBBD}
+	EndGlobalSection
+EndGlobal

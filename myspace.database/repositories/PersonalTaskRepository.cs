@@ -1,0 +1,80 @@
+﻿using Microsoft.EntityFrameworkCore;
+using myspace.database.entities;
+using myspace.database.interfaces;
+using myspace.database.repositories.shared;
+using myspace.domain.enums;
+
+namespace myspace.database.repositories
+{
+    public class PersonalTaskRepository<TEntity>(MySpaceDbContext mySpaceDbContext) : EFRepository<TEntity>(mySpaceDbContext)
+        where TEntity : class, IEntity
+    {
+        public async Task<IEnumerable<PersonalTask>> GetTodayTasksAsync(CancellationToken cancellationToken = default)
+        {
+            var today = DateTime.Today;
+            var tomorrow = today.AddDays(1);
+            var nextWeek = today.AddDays(7);
+
+            return await _dbContext.PersonalTasks
+                                    .Where(i =>
+                                        (i.StartTimestamp >= today &&
+                                         i.StartTimestamp < tomorrow)
+                                        ||
+                                        (i.LimitTimestamp >= today &&
+                                         i.LimitTimestamp <= nextWeek))
+                                    .ToListAsync(cancellationToken);
+        }
+
+        public async Task<IEnumerable<PersonalTask>> GetTodayPedingTasksAsync(CancellationToken cancellationToken = default)
+        {
+            var todayTasks = await GetTodayTasksAsync(cancellationToken);
+
+            return todayTasks.Where(i => i.Status == ETaskStatus.Pending).ToList();
+        }
+
+        public async Task<IEnumerable<PersonalTask>> GetWindowTasksAsync(CancellationToken cancellationToken = default)
+        {
+            var today = DateTime.Today;
+
+            var daysSinceMonday = ((int)today.DayOfWeek + 6) % 7;
+
+            var startOfWeek = today.AddDays(-daysSinceMonday);
+            var endOfWeek = startOfWeek.AddDays(7);
+            var limitDate = endOfWeek.AddDays(7);
+
+            return await _dbContext.PersonalTasks
+                                    .Where(i =>
+                                        (i.StartTimestamp >= startOfWeek &&
+                                         i.StartTimestamp < endOfWeek) ||
+                                        (i.LimitTimestamp >= startOfWeek &&
+                                         i.LimitTimestamp < limitDate)
+                                        )
+                                    .ToListAsync(cancellationToken);
+        }
+
+        public async Task<IEnumerable<PersonalTask>> GetConflictTasksAsync(DateTime startDate, DateTime? endDate = null, CancellationToken cancellationToken = default)
+        {
+            endDate ??= startDate.AddMinutes(10);
+
+            return await _dbContext.PersonalTasks.Where(i=> i.StartTimestamp != null &&
+                                                            i.StartTimestamp <= endDate &&
+                                                           (i.EndTimestamp ?? i.StartTimestamp.Value.AddMinutes(10)) >= endDate)
+                                                 .ToListAsync(cancellationToken);
+        }
+
+        public async Task<IEnumerable<PersonalTask>> GetNextPeriodTasksAsync(ENextPeriod eNextPeriod, CancellationToken cancellationToken = default)
+        {
+            var startDate = DateTime.Now;
+            var endDate = DateTime.Now.AddDays((int)eNextPeriod);
+            var limitDate = startDate.AddDays(7);
+
+            return await _dbContext.PersonalTasks.Where(i =>
+                                                            (i.StartTimestamp >= startDate &&
+                                                             i.StartTimestamp <= endDate)
+                                                            ||
+                                                            (i.LimitTimestamp >= startDate &&
+                                                             i.LimitTimestamp <= limitDate))
+                                                 .ToListAsync(cancellationToken);
+        }
+    }
+}

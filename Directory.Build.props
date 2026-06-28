@@ -1,0 +1,20 @@
+<Project>
+	<PropertyGroup>
+		<!-- Configurações globais de análise e documentação -->
+		<EnableNETAnalyzers>true</EnableNETAnalyzers>
+		<AnalysisLevel>latest</AnalysisLevel>
+		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+		<Nullable>enable</Nullable>
+		<GenerateDocumentationFile>true</GenerateDocumentationFile>
+		<NoWarn>$(NoWarn);CS1591</NoWarn>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+	</PropertyGroup>
+	<ItemGroup>
+		<!-- Complementos valiosos -->
+		<PackageReference Include="Meziantou.Analyzer" Version="*" PrivateAssets="all" />
+		<PackageReference Include="Roslynator.Analyzers" Version="*" PrivateAssets="all" />
+
+		<!-- (Opcional) StyleCop se quiser disciplina de estilo mais rígida -->
+		<!-- <PackageReference Include="StyleCop.Analyzers" Version="*" PrivateAssets="all" /> -->
+	</ItemGroup>
+</Project>
