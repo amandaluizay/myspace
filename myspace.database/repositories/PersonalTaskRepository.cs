@@ -32,9 +32,19 @@ namespace myspace.database.repositories
             return todayTasks.Where(i => i.Status == ETaskStatus.Pending).ToList();
         }
 
-        public async Task<IEnumerable<PersonalTask>> GetWindowTasksAsync(CancellationToken cancellationToken = default)
+        public async Task<IEnumerable<PersonalTask>> GetWindowTasksAsync(EWindowPeriod? eWindowPeriod = EWindowPeriod.ThisWeek, CancellationToken cancellationToken = default)
         {
-            var today = DateTime.Today;
+            var today = DateTime.MinValue;
+
+            switch (eWindowPeriod)
+            {
+                case EWindowPeriod.ThisWeek:
+                    today = DateTime.Today;
+                    break;
+                case EWindowPeriod.LastWeek:
+                    today = DateTime.Today.AddDays(-7);
+                    break;
+            }
 
             var daysSinceMonday = ((int)today.DayOfWeek + 6) % 7;
 
