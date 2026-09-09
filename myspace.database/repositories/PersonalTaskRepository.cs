@@ -6,31 +6,51 @@ using myspace.domain.enums;
 
 namespace myspace.database.repositories
 {
-    public class PersonalTaskRepository<TEntity>(MySpaceDbContext mySpaceDbContext) : EFRepository<TEntity>(mySpaceDbContext)
-        where TEntity : class, IEntity
+    public class PersonalTaskRepository(MySpaceDbContext mySpaceDbContext) : EFRepository<PersonalTask>(mySpaceDbContext), IPersonalTaskRepository
     {
-        public async Task<IEnumerable<PersonalTask>> GetTodayTasksAsync(CancellationToken cancellationToken = default)
+        #region Today 
+
+        #region All
+        public IQueryable<PersonalTask> GetTodayTasksQueryable()
         {
             var today = DateTime.Today;
             var tomorrow = today.AddDays(1);
             var nextWeek = today.AddDays(7);
 
-            return await _dbContext.PersonalTasks
-                                    .Where(i =>
-                                        (i.StartTimestamp >= today &&
-                                         i.StartTimestamp < tomorrow)
-                                        ||
-                                        (i.LimitTimestamp >= today &&
-                                         i.LimitTimestamp <= nextWeek))
-                                    .ToListAsync(cancellationToken);
+            return _dbContext.PersonalTasks
+                             .Where(i =>
+                                 (i.StartTimestamp >= today &&
+                                  i.StartTimestamp < tomorrow)
+                                 ||
+                                 (i.LimitTimestamp >= today &&
+                                  i.LimitTimestamp <= nextWeek))
+                             .AsQueryable();
         }
 
-        public async Task<IEnumerable<PersonalTask>> GetTodayPedingTasksAsync(CancellationToken cancellationToken = default)
+        public async Task<IEnumerable<PersonalTask>> GetTodayTasksAsync(CancellationToken cancellationToken = default)
         {
-            var todayTasks = await GetTodayTasksAsync(cancellationToken);
-
-            return todayTasks.Where(i => i.Status == ETaskStatus.Pending).ToList();
+            return await GetTodayTasksQueryable().ToListAsync(cancellationToken);
         }
+
+        public async Task<int> GetTodayTasksCountAsync(CancellationToken cancellationToken = default)
+        {
+            return await GetTodayTasksQueryable().CountAsync(cancellationToken);
+        }
+        #endregion
+
+        #region Pending
+        public async Task<IEnumerable<PersonalTask>> GetTodayPendingTasksAsync(CancellationToken cancellationToken = default)
+        {
+            return await GetTodayTasksQueryable().Where(i => i.Status == ETaskStatus.Pending).ToListAsync(cancellationToken);
+        }
+
+        public async Task<int> GetTodayPendingTasksCountAsync(CancellationToken cancellationToken = default)
+        {
+            return await GetTodayTasksQueryable().Where(i => i.Status == ETaskStatus.Pending).CountAsync(cancellationToken);
+        }
+        #endregion
+
+        #endregion
 
         public async Task<IEnumerable<PersonalTask>> GetWindowTasksAsync(EWindowPeriod? eWindowPeriod = EWindowPeriod.ThisWeek, CancellationToken cancellationToken = default)
         {

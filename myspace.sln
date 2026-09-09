@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36705.20 d17.14
+VisualStudioVersion = 17.14.36705.20
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "database", "database", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 EndProject
@@ -22,6 +22,10 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "myspace.domain", "myspace.domain\myspace.domain.csproj", "{E38DFD7B-1BBB-4A7E-84F6-69FC0CD2C18D}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "myspace.shared", "myspace.shared\myspace.shared.csproj", "{7C774FA5-95D9-449C-BB09-8CA2168A7E5D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "console", "console", "{58906789-5943-4712-860A-C794A7086174}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "myspace.console", "myspace.console\myspace.console.csproj", "{61FEEFFE-8D2A-4037-9F35-3A228EEE22A1}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -45,6 +49,10 @@ Global
 		{7C774FA5-95D9-449C-BB09-8CA2168A7E5D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7C774FA5-95D9-449C-BB09-8CA2168A7E5D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7C774FA5-95D9-449C-BB09-8CA2168A7E5D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{61FEEFFE-8D2A-4037-9F35-3A228EEE22A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{61FEEFFE-8D2A-4037-9F35-3A228EEE22A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{61FEEFFE-8D2A-4037-9F35-3A228EEE22A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{61FEEFFE-8D2A-4037-9F35-3A228EEE22A1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -54,6 +62,7 @@ Global
 		{15F67906-EDF9-471A-98D1-455C55D0CBA9} = {3CD5C1D4-C994-40F3-B3F9-A4BF2A63817B}
 		{E38DFD7B-1BBB-4A7E-84F6-69FC0CD2C18D} = {3CD5C1D4-C994-40F3-B3F9-A4BF2A63817B}
 		{7C774FA5-95D9-449C-BB09-8CA2168A7E5D} = {966F0AC7-9ED2-4663-816A-2C133CF66A1A}
+		{61FEEFFE-8D2A-4037-9F35-3A228EEE22A1} = {58906789-5943-4712-860A-C794A7086174}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {065ECCE4-38BA-46B5-B9D3-3C132C26DBBD}
