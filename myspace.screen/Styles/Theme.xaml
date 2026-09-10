@@ -1,0 +1,184 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="PageColor">#FFFFC8C4</Color>
+    <Color x:Key="PaperColor">#FFFFFBFD</Color>
+    <Color x:Key="InkColor">#FF351428</Color>
+    <Color x:Key="MutedColor">#FF765568</Color>
+    <Color x:Key="HotPinkColor">#FFFF97C4</Color>
+    <Color x:Key="DeepPinkColor">#FF351428</Color>
+    <Color x:Key="SoftPinkColor">#FFFFB0C4</Color>
+    <Color x:Key="PalePinkColor">#FFFFC8C4</Color>
+    <Color x:Key="BlueColor">#FFB5E8A4</Color>
+    <Color x:Key="BlueStrongColor">#FF89D2A3</Color>
+    <Color x:Key="LavenderColor">#FFFFC8C4</Color>
+    <Color x:Key="LineColor">#FFFFB0C4</Color>
+    <Color x:Key="DarkLineColor">#FF89D2A3</Color>
+
+    <SolidColorBrush x:Key="PageBrush" Color="{StaticResource PageColor}" />
+    <SolidColorBrush x:Key="PaperBrush" Color="{StaticResource PaperColor}" />
+    <SolidColorBrush x:Key="InkBrush" Color="{StaticResource InkColor}" />
+    <SolidColorBrush x:Key="MutedBrush" Color="{StaticResource MutedColor}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource HotPinkColor}" />
+    <SolidColorBrush x:Key="AccentDarkBrush" Color="{StaticResource DeepPinkColor}" />
+    <SolidColorBrush x:Key="PinkBrush" Color="{StaticResource SoftPinkColor}" />
+    <SolidColorBrush x:Key="PalePinkBrush" Color="{StaticResource PalePinkColor}" />
+    <SolidColorBrush x:Key="BlueBrush" Color="{StaticResource BlueColor}" />
+    <SolidColorBrush x:Key="BlueStrongBrush" Color="{StaticResource BlueStrongColor}" />
+    <SolidColorBrush x:Key="LavenderBrush" Color="{StaticResource LavenderColor}" />
+    <SolidColorBrush x:Key="LineBrush" Color="{StaticResource LineColor}" />
+    <SolidColorBrush x:Key="DarkLineBrush" Color="{StaticResource DarkLineColor}" />
+    <SolidColorBrush x:Key="GreenBrush" Color="#FF89D2A3" />
+    <SolidColorBrush x:Key="MintBrush" Color="#FFB5E8A4" />
+    <SolidColorBrush x:Key="CoralBrush" Color="#FFFFC8C4" />
+    <SolidColorBrush x:Key="BlushBrush" Color="#FFFFB0C4" />
+    <SolidColorBrush x:Key="CandyBrush" Color="#FFFF97C4" />
+    <SolidColorBrush x:Key="CyanBrush" Color="#FF26FFE6" />
+    <SolidColorBrush x:Key="OliveBrush" Color="#FF354D12" />
+    <SolidColorBrush x:Key="PastelYellowBrush" Color="#FFFFF0B8" />
+    <SolidColorBrush x:Key="Y2kRoseBrush" Color="#FFE27396" />
+    <SolidColorBrush x:Key="Y2kPinkBrush" Color="#FFEA9AB2" />
+    <SolidColorBrush x:Key="Y2kLilacBrush" Color="#FFEFCFE3" />
+    <SolidColorBrush x:Key="Y2kCreamBrush" Color="#FFEAF2D7" />
+    <SolidColorBrush x:Key="Y2kBlueBrush" Color="#FFB3DEE2" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFBFD" />
+    <SolidColorBrush x:Key="SurfaceOverlayBrush" Color="#D9FFFBFD" />
+    <SolidColorBrush x:Key="SurfaceStrongOverlayBrush" Color="#CFFFFFFD" />
+    <SolidColorBrush x:Key="CalendarSurfaceBrush" Color="#FFFFFCF5" />
+    <SolidColorBrush x:Key="SurfaceForegroundBrush" Color="#FF351428" />
+    <SolidColorBrush x:Key="SurfaceMutedBrush" Color="#FF765568" />
+    <FontFamily x:Key="DisplayFont">../Assets/Fonts/#Bigcurls, Arial Rounded MT Bold, Segoe UI</FontFamily>
+    <FontFamily x:Key="HandwrittenFont">../Assets/Fonts/#CurlyShirley, Segoe Print, Segoe UI</FontFamily>
+    <FontFamily x:Key="UiFont">Trebuchet MS, Segoe UI</FontFamily>
+    <FontFamily x:Key="PixelFont">Cascadia Mono, Consolas</FontFamily>
+    <FontFamily x:Key="BrandFont">../Assets/Fonts/#Wizards Magic, Georgia, Segoe UI</FontFamily>
+    <FontFamily x:Key="DelicateFont">../Assets/Fonts/#CutieQueues, Segoe Print, Segoe UI</FontFamily>
+    <FontFamily x:Key="SparkleFont">../Assets/Fonts/#Pretty On The Inside, Segoe Print, Segoe UI</FontFamily>
+    <FontFamily x:Key="PanelTitleFont">../Assets/Fonts/#The Garden of Lights, Georgia, Segoe UI</FontFamily>
+    <BooleanToVisibilityConverter x:Key="BooleanVisibility" />
+
+    <LinearGradientBrush x:Key="HeaderBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF26FFE6" Offset="0" />
+        <GradientStop Color="#FF89D2A3" Offset="0.5" />
+        <GradientStop Color="#FFB5E8A4" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BlueHeaderBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#FF89D2A3" Offset="0" />
+        <GradientStop Color="#FF26FFE6" Offset="1" />
+    </LinearGradientBrush>
+
+    <Style TargetType="Window">
+        <Setter Property="Background" Value="{StaticResource PageBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextOptions.TextFormattingMode" Value="Display" />
+    </Style>
+    <Style x:Key="PanelStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource PastelYellowBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="22" />
+    </Style>
+    <Style x:Key="WindowPanelStyle" TargetType="Border" BasedOn="{StaticResource PanelStyle}">
+        <Setter Property="BorderBrush" Value="{StaticResource PastelYellowBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style x:Key="EyebrowStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource PixelFont}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource SurfaceForegroundBrush}" />
+    </Style>
+    <Style x:Key="HeadingStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFont}" />
+        <Setter Property="FontSize" Value="25" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="Margin" Value="0,0,0,16" />
+    </Style>
+    <Style x:Key="SectionHeadingStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource PanelTitleFont}" />
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    </Style>
+    <Style x:Key="BodyMutedStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="LineHeight" Value="21" />
+    </Style>
+    <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource SurfaceMutedBrush}" />
+        <Setter Property="Margin" Value="0,0,0,5" />
+    </Style>
+
+    <Style TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        <Setter Property="Background" Value="{StaticResource PinkBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource DarkLineBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border Background="#402B0D20" CornerRadius="5" Margin="3,4,0,0" />
+                        <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="{StaticResource BlueBrush}" /><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentDarkBrush}" /></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentBrush}" /><Setter TargetName="Frame" Property="BorderThickness" Value="2" /></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="RenderTransform"><Setter.Value><TranslateTransform X="2" Y="2" /></Setter.Value></Setter></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.42" /><Setter Property="Cursor" Value="Arrow" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="PrimaryButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="{StaticResource AccentBrush}" /><Setter Property="Foreground" Value="{StaticResource InkBrush}" /><Setter Property="BorderBrush" Value="{StaticResource InkBrush}" />
+    </Style>
+    <Style x:Key="BlueButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{StaticResource CyanBrush}" /></Style>
+    <Style x:Key="GhostButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{DynamicResource SurfaceBrush}" /><Setter Property="Foreground" Value="{DynamicResource SurfaceForegroundBrush}" /></Style>
+
+    <Style TargetType="TextBox">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" /><Setter Property="Foreground" Value="{DynamicResource SurfaceForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" /><Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="11,9" /><Setter Property="MinHeight" Value="40" /><Setter Property="CaretBrush" Value="{StaticResource AccentDarkBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Field" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{StaticResource DarkLineBrush}" /></Trigger>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="Field" Property="BorderBrush" Value="{StaticResource AccentBrush}" /><Setter TargetName="Field" Property="BorderThickness" Value="2" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" /><Setter Property="Foreground" Value="{DynamicResource SurfaceForegroundBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" /><Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="11,8" /><Setter Property="MinHeight" Value="40" /><Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="TagStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource PalePinkBrush}" /><Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+        <Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="10" /><Setter Property="Padding" Value="9,4" /><Setter Property="Margin" Value="0,0,7,6" />
+    </Style>
+</ResourceDictionary>
