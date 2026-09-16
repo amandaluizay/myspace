@@ -8,10 +8,15 @@ namespace myspace.application.interfaces
     {
         Task<PersonalTaskResult> AddPersonalTaskAsync(PersonalTask task);
         Task<IEnumerable<PersonalTask>> GetTodayTasksAsync(CancellationToken cancellationToken = default);
+        Task<IEnumerable<PersonalTask>> GetAllTasksAsync(CancellationToken cancellationToken = default);
         Task<int> GetTodayTasksCountAsync(CancellationToken cancellationToken = default);
         Task<IEnumerable<PersonalTask>> GetTodayPendingTasksAsync(CancellationToken cancellationToken = default);
         Task<int> GetTodayPendingTasksCountAsync(CancellationToken cancellationToken = default);
+        Task<IEnumerable<PersonalTask>> GetTasksForDateAsync(DateTime date, CancellationToken cancellationToken = default);
         Task<IEnumerable<PersonalTask>> GetWindowTasksAsync(EWindowPeriod? eWindowPeriod = EWindowPeriod.ThisWeek, CancellationToken cancellationToken = default);
         Task<IEnumerable<PersonalTask>> GetNextPeriodTasksAsync(ENextPeriod eNextPeriod, CancellationToken cancellationToken = default);
+        Task<IEnumerable<PersonalTask>> GetMonthTasksAsync(int month, CancellationToken cancellationToken = default);
+        Task<PersonalTaskResult> UpdatePersonalTaskAsync(PersonalTask task, CancellationToken cancellationToken = default);
+        Task DeleteTasksAsync(IEnumerable<Guid> tasks, CancellationToken cancellationToken = default);
     }
 }

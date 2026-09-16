@@ -30,6 +30,8 @@ As instruções desta seção foram confirmadas durante a implementação e deve
 - Moodboards do calendário recebidos em 10/09/2026: usar como direção visual a grade mensal ampla, moldura rosa inspirada em pasta/papelaria, abas para os dias da semana, células claras, datas com alta legibilidade e áreas próprias para elementos decorativos fornecidos pela usuária.
 - Não copiar nem incorporar personagens, fotografias, ilustrações, textos ou artes presentes nos moodboards do calendário.
 - O calendário deve permitir navegar entre os meses e selecionar uma data como comportamento local de interface.
+- O calendário consome `GetMonthTasksAsync` ao abrir e ao navegar entre meses. Dias associados a tarefas reais exibem um coração compacto; o hover mostra nome e horário das tarefas daquele dia.
+- Um duplo clique em qualquer dia do calendário abre o modal `Add task` como uma nova tarefa `Casual`, com `Start` preenchido para o dia escolhido às `09:00` e os demais campos limpos.
 - Não simular dados de tarefas no calendário e não criar soluções improvisadas para substituir operações ausentes no backend.
 - Para exibir ou buscar tarefas por uma data ou mês arbitrário, verificar primeiro a interface pública do serviço. Se ela não oferecer essa consulta, informar à usuária qual operação será necessária e aguardar autorização antes de qualquer alteração no backend.
 - O calendário terá o slot substituível `calendar-element`; os backgrounds usarão os slots separados `outer-window-background` e `inner-window-background`.
@@ -53,6 +55,15 @@ As instruções desta seção foram confirmadas durante a implementação e deve
 - O título interno `Today's tasks` usa CurlyShirley, como o nome do mês no calendário, em 29 px e centralizado. A barra de título externa da janela mantém a fonte pixel própria do chrome Y2K.
 - O título interno `Today's tasks` usa o rosa `#e27396` da paleta específica da janela do to-do.
 - Todas as molduras dos componentes tratados visualmente como janelas usam o amarelo pastel `#fff0b8`. Essa regra abrange a janela principal desenhada, o `Main Panel`, a janela do to-do, a moldura da foto principal, o `Task Menu` e a moldura externa do calendário. Não altera bordas internas de tarefas ou botões.
+- O cabeçalho do modal `Add task` usa somente o amarelo pastel `#fff0b8`, sem degradê. O título usa a fonte UI monoespaçada/pixel legível, e não uma fonte decorativa.
+- O modal `Add task` oferece dois slots independentes e configuráveis em `VisualAssets.cs`: `AddTaskBackground`, atrás de uma camada clara translúcida, e `AddTaskElement`, em uma área lateral própria que não se sobrepõe aos campos.
+- No modal `Add task`, os controles de recorrência aparecem somente quando o tipo é `Current`. A pessoa escolhe hora, minuto e um ou mais dias da semana; a expressão final é gerada por `CronHelper`.
+- `Start`, `End` e `Deadline` usam o mesmo seletor de data e hora: calendário para o dia, listas roláveis para hora e minuto e suporte a digitação direta.
+- Quando o tipo é `Current`, somente `Start date` permanece visível entre os campos de data e aparece como um botão de calendário sem o texto padrão `Select a date`; a hora vem do controle de recorrência. `End` e `Deadline` ficam ocultos nesse tipo.
+- Nos demais tipos, `Start`, `End` e `Deadline` também usam somente o botão compacto para escolher o dia, sem o texto padrão `Select a date`; os seletores de hora e minuto permanecem ao lado.
+- Os botões usam cantos arredondados de forma consistente em toda a interface.
+- A confirmação de tarefa salva aparece como um aviso compacto alinhado à direita, com fundo verde pastel muito claro, borda verde suave e texto oliva; ela não ocupa toda a largura do conteúdo.
+- As bordas dos campos de texto, seletores e listas suspensas acompanham o mesmo acabamento arredondado dos botões.
 - O bloco da to-do list tem 550 px de largura e altura fluida: começa ao lado do `header-element` e se estende até a base útil da janela interna desenhada, independentemente da altura do calendário.
 - A tela principal não deve possuir barra de rolagem própria. Somente conteúdos internos que realmente podem exceder seu espaço, como a lista de tarefas, podem rolar dentro do respectivo bloco.
 - O `TodoHeaderElement` é exibido em aproximadamente 386 × 125 px, preservando a proporção original do PNG. O `TodoAccentElement` é exibido em 48 × 48 px e o `TodoFooterElement` em 52 × 52 px, também sem distorção. Eles ficam em áreas próprias, fora da lista rolável, e nunca devem cobrir tarefas, horários ou a barra de rolagem.

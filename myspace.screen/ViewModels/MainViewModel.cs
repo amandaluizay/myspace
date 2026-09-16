@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Runtime.CompilerServices;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
+using myspace.application.helpers;
 using myspace.application.interfaces;
 using myspace.database.entities;
 using myspace.domain.enums;
@@ -16,10 +17,21 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly List<AsyncCommand> _commands = [];
     private string _summary = "Loading your tasks…";
     private string _feedback = "";
+    private bool _feedbackIsSuccess;
     private string _listTitle = "";
     private bool _busy;
     private bool _showList;
     private bool _showEditor;
+    private ETaskType _taskType = ETaskType.Casual;
+    private ETaskTopic _topic = ETaskTopic.Other;
+    private string _recurrenceHour = "09";
+    private string _recurrenceMinute = "00";
+    private DateTime? _startDateTime;
+    private DateTime? _endDateTime;
+    private DateTime? _deadlineDateTime;
+    private DateTime? _calendarMonth;
+    private int _loadVersion;
+    private CancellationTokenSource? _feedbackDismissCancellation;
     private Func<IPersonalTaskService, Task<IEnumerable<PersonalTask>>>? _query;
 
     public MainViewModel(IServiceScopeFactory scopeFactory)
@@ -29,9 +41,20 @@ public sealed class MainViewModel : INotifyPropertyChanged
         PendingCommand = Command(() => LoadAsync("Today's pending tasks", service => service.GetTodayPendingTasksAsync(CancellationToken.None)));
         WindowCommand = Command(() => LoadAsync(SelectedWindow == EWindowPeriod.ThisWeek ? "This week" : "Last week", service => service.GetWindowTasksAsync(SelectedWindow, CancellationToken.None)));
         NextCommand = Command(() => LoadAsync($"Next {(int)SelectedNextPeriod} days", service => service.GetNextPeriodTasksAsync(SelectedNextPeriod, CancellationToken.None)));
-        AddCommand = Command(() => { ShowEditor = true; ShowList = false; Feedback = ""; return Task.CompletedTask; });
+        AddCommand = Command(() => { OpenAddTask(); return Task.CompletedTask; });
         CancelCommand = Command(() => { ShowEditor = false; Feedback = ""; return Task.CompletedTask; });
         SaveCommand = Command(SaveAsync);
+
+        RecurrenceDays =
+        [
+            new(ECronWeekday.Sunday, "Sun"),
+            new(ECronWeekday.Monday, "Mon"),
+            new(ECronWeekday.Tuesday, "Tue"),
+            new(ECronWeekday.Wednesday, "Wed"),
+            new(ECronWeekday.Thursday, "Thu"),
+            new(ECronWeekday.Friday, "Fri"),
+            new(ECronWeekday.Saturday, "Sat")
+        ];
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -45,29 +68,45 @@ public sealed class MainViewModel : INotifyPropertyChanged
             _feedback = value;
             Changed();
             Changed(nameof(HasFeedback));
+            ScheduleFeedbackDismissal(value);
         }
     }
     public bool HasFeedback => !string.IsNullOrWhiteSpace(Feedback);
+    public bool FeedbackIsSuccess { get => _feedbackIsSuccess; private set => Set(ref _feedbackIsSuccess, value); }
     public string ListTitle { get => _listTitle; private set => Set(ref _listTitle, value); }
     public bool ShowList { get => _showList; private set => Set(ref _showList, value); }
     public bool ShowEditor { get => _showEditor; private set => Set(ref _showEditor, value); }
     public bool IsReady => !_busy;
     public ObservableCollection<PersonalTask> Tasks { get; } = [];
     public ObservableCollection<PersonalTask> TodayTasks { get; } = [];
+    public ObservableCollection<PersonalTask> CalendarTasks { get; } = [];
     public EWindowPeriod[] WindowPeriods { get; } = [EWindowPeriod.ThisWeek, EWindowPeriod.LastWeek];
     public ENextPeriod[] NextPeriods { get; } = Enum.GetValues<ENextPeriod>();
     public ETaskType[] TaskTypes { get; } = Enum.GetValues<ETaskType>();
     public ETaskTopic[] Topics { get; } = Enum.GetValues<ETaskTopic>();
+    public string[] Hours { get; } = Enumerable.Range(0, 24).Select(value => value.ToString("00")).ToArray();
+    public string[] Minutes { get; } = Enumerable.Range(0, 60).Select(value => value.ToString("00")).ToArray();
+    public ObservableCollection<WeekdayOption> RecurrenceDays { get; }
     public EWindowPeriod SelectedWindow { get; set; } = EWindowPeriod.ThisWeek;
     public ENextPeriod SelectedNextPeriod { get; set; } = ENextPeriod.Week;
     public string TaskName { get; set; } = "";
     public string Description { get; set; } = "";
-    public ETaskType TaskType { get; set; } = ETaskType.Casual;
-    public ETaskTopic Topic { get; set; } = ETaskTopic.Other;
-    public string Cron { get; set; } = "";
-    public string Start { get; set; } = "";
-    public string End { get; set; } = "";
-    public string Deadline { get; set; } = "";
+    public ETaskType TaskType
+    {
+        get => _taskType;
+        set
+        {
+            if (!Set(ref _taskType, value)) return;
+            Changed(nameof(IsCurrentTask));
+        }
+    }
+    public bool IsCurrentTask => TaskType == ETaskType.Current;
+    public ETaskTopic Topic { get => _topic; set => Set(ref _topic, value); }
+    public string RecurrenceHour { get => _recurrenceHour; set => Set(ref _recurrenceHour, value); }
+    public string RecurrenceMinute { get => _recurrenceMinute; set => Set(ref _recurrenceMinute, value); }
+    public DateTime? StartDateTime { get => _startDateTime; set => Set(ref _startDateTime, value); }
+    public DateTime? EndDateTime { get => _endDateTime; set => Set(ref _endDateTime, value); }
+    public DateTime? DeadlineDateTime { get => _deadlineDateTime; set => Set(ref _deadlineDateTime, value); }
     public string Notes { get; set; } = "";
     public AsyncCommand TodayCommand { get; }
     public AsyncCommand PendingCommand { get; }
@@ -84,10 +123,37 @@ public sealed class MainViewModel : INotifyPropertyChanged
         return command;
     }
 
-    public Task InitializeAsync() => RunAsync(RefreshSummaryAsync);
+    public Task InitializeAsync() => RunAsync(() => LoadAsync("Today's tasks", service => service.GetTodayTasksAsync(CancellationToken.None)));
+
+    public void OpenAddTaskForDate(DateTime date) => OpenAddTask(date.Date.AddHours(9));
+
+    public Task LoadTasksForDateAsync(DateTime date) => RunAsync(() =>
+        LoadAsync(
+            $"Tasks for {date.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture)}",
+            service => service.GetTasksForDateAsync(date, CancellationToken.None)));
+
+    public Task SetTaskCompletedAsync(PersonalTask task, bool isCompleted) =>
+        RunAsync(() => UpdateTaskCompletionAsync(task, isCompleted));
+
+    public Task RefreshAfterAdminAsync() => RunAsync(async () =>
+    {
+        if (_calendarMonth.HasValue)
+            await RefreshCalendarMonthAsync(_calendarMonth.Value);
+        if (_query is not null)
+            await LoadAsync(ListTitle, _query);
+        else
+            await RefreshSummaryAsync();
+    });
+
+    public Task LoadCalendarMonthAsync(DateTime month)
+    {
+        _calendarMonth = new DateTime(month.Year, month.Month, 1);
+        return RunAsync(() => RefreshCalendarMonthAsync(_calendarMonth.Value));
+    }
 
     private async Task RunAsync(Func<Task> action)
     {
+        FeedbackIsSuccess = false;
         _busy = true;
         Changed(nameof(IsReady));
         _commands.ForEach(command => command.Notify());
@@ -121,34 +187,114 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private async Task LoadAsync(string title, Func<IPersonalTaskService, Task<IEnumerable<PersonalTask>>> query)
     {
+        var loadVersion = ++_loadVersion;
         Feedback = "";
         ShowEditor = false;
-        ShowList = true;
+        ShowList = false;
         ListTitle = title;
         Tasks.Clear();
         _query = query;
         using var scope = _scopeFactory.CreateScope();
         var tasks = await query(scope.ServiceProvider.GetRequiredService<IPersonalTaskService>());
+        if (loadVersion != _loadVersion)
+            return;
+
         foreach (var task in tasks) Tasks.Add(task);
-        Feedback = Tasks.Count == 0 ? "No tasks for this period." : "";
         await RefreshSummaryAsync();
+    }
+
+    private async Task UpdateTaskCompletionAsync(PersonalTask task, bool isCompleted)
+    {
+        Feedback = "";
+        var previousStatus = task.Status;
+        var previousClosedTimestamp = task.ClosedTimestamp;
+        var previousModifiedTimestamp = task.ModifiedTimestamp;
+        var now = DateTime.Now;
+
+        task.Status = isCompleted ? ETaskStatus.Completed : ETaskStatus.Pending;
+        task.ClosedTimestamp = isCompleted ? now : null;
+        task.ModifiedTimestamp = now;
+
+        using var scope = _scopeFactory.CreateScope();
+        var result = await scope.ServiceProvider
+            .GetRequiredService<IPersonalTaskService>()
+            .UpdatePersonalTaskAsync(task, CancellationToken.None);
+
+        if (!result.IsSuccess)
+        {
+            task.Status = previousStatus;
+            task.ClosedTimestamp = previousClosedTimestamp;
+            task.ModifiedTimestamp = previousModifiedTimestamp;
+            Feedback = result.Message;
+            return;
+        }
+
+        if (_calendarMonth.HasValue)
+            await RefreshCalendarMonthAsync(_calendarMonth.Value);
+        if (_query is not null)
+            await LoadAsync(ListTitle, _query);
+        else
+            await RefreshSummaryAsync();
+
+        FeedbackIsSuccess = true;
+        Feedback = isCompleted ? "Task completed." : "Task marked as pending.";
+    }
+
+    private void ScheduleFeedbackDismissal(string feedback)
+    {
+        _feedbackDismissCancellation?.Cancel();
+        _feedbackDismissCancellation?.Dispose();
+        _feedbackDismissCancellation = null;
+
+        if (string.IsNullOrWhiteSpace(feedback))
+            return;
+
+        var cancellation = new CancellationTokenSource();
+        _feedbackDismissCancellation = cancellation;
+        _ = DismissFeedbackAsync(feedback, cancellation.Token);
+    }
+
+    private async Task DismissFeedbackAsync(string feedback, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(3), cancellationToken);
+            if (!cancellationToken.IsCancellationRequested && Feedback == feedback)
+                Feedback = "";
+        }
+        catch (OperationCanceledException)
+        {
+            // A newer notification replaced this one.
+        }
     }
 
     private async Task SaveAsync()
     {
         Feedback = "";
         if (string.IsNullOrWhiteSpace(TaskName)) { Feedback = "Enter a task name."; return; }
-        if (TaskType == ETaskType.Current && string.IsNullOrWhiteSpace(Cron)) { Feedback = "Recurring tasks require a cron expression."; return; }
-        if (!TryDate(Start, out var start) || !TryDate(End, out var end) || !TryDate(Deadline, out var deadline))
-        { Feedback = "Use yyyy-MM-dd HH:mm for dates, or leave optional dates empty."; return; }
-        if (end.HasValue && end <= (start ?? DateTime.Now)) { Feedback = "End must be after start."; return; }
-        var now = DateTime.UtcNow;
+        var cron = "";
+        var startDateTime = StartDateTime;
+        var endDateTime = IsCurrentTask ? null : EndDateTime;
+        var deadlineDateTime = IsCurrentTask ? null : DeadlineDateTime;
+        if (IsCurrentTask)
+        {
+            var selectedDays = RecurrenceDays.Where(option => option.IsSelected).Select(option => option.Day).ToArray();
+            if (selectedDays.Length == 0) { Feedback = "Select at least one recurrence day."; return; }
+            if (!int.TryParse(RecurrenceHour, out var hour) || hour is < 0 or > 23 ||
+                !int.TryParse(RecurrenceMinute, out var minute) || minute is < 0 or > 59)
+            { Feedback = "Enter a recurrence time between 00:00 and 23:59."; return; }
+            cron = CronHelper.GetCronExpression(selectedDays, hour, minute);
+            if (startDateTime.HasValue)
+                startDateTime = startDateTime.Value.Date.AddHours(hour).AddMinutes(minute);
+        }
+        if (endDateTime.HasValue && endDateTime <= (startDateTime ?? DateTime.Now)) { Feedback = "End must be after start."; return; }
+        var now = DateTime.Now;
         var task = new PersonalTask
         {
             Id = Guid.NewGuid(), Name = TaskName.Trim(), Description = Description.Trim(),
             TaskType = TaskType, Topic = Topic, Status = ETaskStatus.Pending,
-            SchedluedCron = Cron.Trim(), StartTimestamp = start, EndTimestamp = end,
-            LimitTimestamp = deadline, Notes = Notes.Trim(), CreatedTimestamp = now, ModifiedTimestamp = now
+            SchedluedCron = cron, StartTimestamp = startDateTime, EndTimestamp = endDateTime,
+            LimitTimestamp = deadlineDateTime, Notes = Notes.Trim(), CreatedTimestamp = now, ModifiedTimestamp = now
         };
         using var scope = _scopeFactory.CreateScope();
         var result = await scope.ServiceProvider.GetRequiredService<IPersonalTaskService>().AddPersonalTaskAsync(task);
@@ -160,26 +306,57 @@ public sealed class MainViewModel : INotifyPropertyChanged
             return;
         }
         ShowEditor = false;
-        TaskName = Description = Cron = Start = End = Deadline = Notes = "";
-        foreach (var property in new[] { nameof(TaskName), nameof(Description), nameof(Cron), nameof(Start), nameof(End), nameof(Deadline), nameof(Notes) }) Changed(property);
+        TaskName = Description = Notes = "";
+        TaskType = ETaskType.Casual;
+        Topic = ETaskTopic.Other;
+        RecurrenceHour = "09";
+        RecurrenceMinute = "00";
+        StartDateTime = EndDateTime = DeadlineDateTime = null;
+        foreach (var day in RecurrenceDays) day.IsSelected = false;
+        foreach (var property in new[] { nameof(TaskName), nameof(Description), nameof(Notes) }) Changed(property);
         // The write has succeeded even if refreshing the summary subsequently fails.
+        FeedbackIsSuccess = true;
         Feedback = result.Message;
         await RefreshSummaryAsync();
+        if (_calendarMonth.HasValue) await RefreshCalendarMonthAsync(_calendarMonth.Value);
         if (_query is not null) await LoadAsync(ListTitle, _query);
+        FeedbackIsSuccess = true;
         Feedback = result.Message;
     }
 
-    private static bool TryDate(string text, out DateTime? value)
+    private void OpenAddTask(DateTime? startDateTime = null)
     {
-        value = null;
-        if (string.IsNullOrWhiteSpace(text)) return true;
-        if (!DateTime.TryParseExact(text.Trim(), "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)) return false;
-        value = parsed;
-        return true;
+        TaskName = Description = Notes = "";
+        TaskType = ETaskType.Casual;
+        Topic = ETaskTopic.Other;
+        RecurrenceHour = "09";
+        RecurrenceMinute = "00";
+        StartDateTime = startDateTime;
+        EndDateTime = DeadlineDateTime = null;
+        foreach (var day in RecurrenceDays) day.IsSelected = false;
+        foreach (var property in new[] { nameof(TaskName), nameof(Description), nameof(Notes) }) Changed(property);
+        Feedback = "";
+        ShowList = false;
+        ShowEditor = true;
     }
 
-    private void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
-    { if (EqualityComparer<T>.Default.Equals(field, value)) return; field = value; Changed(name); }
+    private async Task RefreshCalendarMonthAsync(DateTime month)
+    {
+        using var scope = _scopeFactory.CreateScope();
+        var tasks = await scope.ServiceProvider
+            .GetRequiredService<IPersonalTaskService>()
+            .GetMonthTasksAsync(month.Month, CancellationToken.None);
+
+        if (_calendarMonth != month)
+            return;
+
+        CalendarTasks.Clear();
+        foreach (var task in tasks)
+            CalendarTasks.Add(task);
+    }
+
+    private bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
+    { if (EqualityComparer<T>.Default.Equals(field, value)) return false; field = value; Changed(name); return true; }
     private void Changed([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 }
 

@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using Microsoft.Extensions.DependencyInjection;
 using myspace.screen.ViewModels;
 
 namespace myspace.screen;
@@ -20,12 +21,70 @@ public partial class MainWindow : Window
     private bool _nightSurfacesEnabled;
     private bool _todoDragArmed;
     private Point _dragStartPoint;
+    private readonly IServiceScopeFactory _scopeFactory;
 
-    public MainWindow(MainViewModel viewModel)
+    public MainWindow(MainViewModel viewModel, IServiceScopeFactory scopeFactory)
     {
+        _scopeFactory = scopeFactory;
         InitializeComponent();
         DataContext = viewModel;
-        Loaded += async (_, _) => await viewModel.InitializeAsync();
+        MonthCalendarBlock.DisplayMonthChanged += async (_, month) => await viewModel.LoadCalendarMonthAsync(month);
+        MonthCalendarBlock.DaySelected += async (_, date) => await viewModel.LoadTasksForDateAsync(date);
+        MonthCalendarBlock.DayDoubleClicked += (_, date) => viewModel.OpenAddTaskForDate(date);
+        TodoBlock.TaskCompletionChanged += async (_, args) => await viewModel.SetTaskCompletedAsync(args.Task, args.IsCompleted);
+        Loaded += async (_, _) =>
+        {
+            await viewModel.InitializeAsync();
+            await viewModel.LoadCalendarMonthAsync(MonthCalendarBlock.DisplayMonth);
+        };
+    }
+
+    private async void AdminTasksButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel)
+            return;
+
+        var adminWindow = new AdminWindow(_scopeFactory) { Owner = this };
+        adminWindow.ShowDialog();
+        await viewModel.RefreshAfterAdminAsync();
+    }
+
+    private void MainWindow_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Escape || DataContext is not MainViewModel { ShowEditor: true } viewModel)
+            return;
+
+        if (viewModel.CancelCommand.CanExecute(null))
+            viewModel.CancelCommand.Execute(null);
+
+        e.Handled = true;
+    }
+
+    private void AddTaskModal_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+    {
+        if (e.NewValue is not true)
+            return;
+
+        Dispatcher.BeginInvoke(() =>
+        {
+            TaskNameTextBox.Focus();
+            Keyboard.Focus(TaskNameTextBox);
+        });
+    }
+
+    private void TimeComboBox_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (sender is not ComboBox comboBox || comboBox.Items.Count == 0)
+            return;
+
+        var current = comboBox.SelectedIndex;
+        if (current < 0 && int.TryParse(comboBox.Text, out var typedValue))
+            current = Math.Clamp(typedValue, 0, comboBox.Items.Count - 1);
+        if (current < 0)
+            current = 0;
+
+        comboBox.SelectedIndex = Math.Clamp(current + (e.Delta < 0 ? 1 : -1), 0, comboBox.Items.Count - 1);
+        e.Handled = true;
     }
 
     private void ThemeToggleButton_Click(object sender, RoutedEventArgs e)
@@ -143,6 +202,7 @@ public partial class MainWindow : Window
                     break;
                 case DashboardBlock.Todo:
                     Grid.SetColumn(TodoBlock, index);
+                    Grid.SetColumn(FeedbackToast, index);
                     break;
                 case DashboardBlock.Empty:
                     Grid.SetColumn(EmptyBlock, index);

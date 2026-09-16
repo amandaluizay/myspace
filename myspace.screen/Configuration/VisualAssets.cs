@@ -39,6 +39,10 @@ public static class VisualAssets
     public static Asset MainPanelBackground { get; } = new("", DisplayMode.Fill);
     public static Asset HeaderElement { get; } = new("Novo Projeto (6).png", DisplayMode.Fill);
 
+    // Add task modal
+    public static Asset AddTaskBackground { get; } = new("", DisplayMode.Fill);
+    public static Asset AddTaskElement { get; } = new("", DisplayMode.Fit);
+
     // Today's to-do list
     public static Asset TodoListBackground { get; } = new("swirle.jpeg", DisplayMode.Fill);
     public static Asset TodoHeaderElement { get; } = new("nana final.png", DisplayMode.Fit);

@@ -66,7 +66,7 @@
                     <Border Width="22" Height="22" Background="{StaticResource Y2kBlueBrush}" BorderBrush="{StaticResource Y2kCreamBrush}" BorderThickness="2">
                         <TextBlock Text="T" FontFamily="{StaticResource PixelFont}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource InkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <TextBlock Grid.Column="1" Text="TODAY'S TASKS" FontFamily="{StaticResource PixelFont}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource InkBrush}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="TASKS" FontFamily="{StaticResource PixelFont}" FontSize="13" FontWeight="Bold" Foreground="{StaticResource InkBrush}" Margin="8,0,0,0" VerticalAlignment="Center" />
                     <StackPanel Grid.Column="2" Orientation="Horizontal">
                         <Border Width="23" Height="22" Background="{StaticResource Y2kCreamBrush}" BorderBrush="{StaticResource InkBrush}" BorderThickness="2" Margin="0,0,3,0">
                             <TextBlock Text="_" FontFamily="{StaticResource PixelFont}" FontWeight="Bold" Foreground="{StaticResource InkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -102,7 +102,7 @@
                                 HorizontalAlignment="Center" />
 
             <Grid Grid.Row="1">
-                <TextBlock Text="Today's tasks"
+                <TextBlock Text="{Binding ListTitle}"
                            FontFamily="{StaticResource HandwrittenFont}"
                            FontSize="29"
                            FontWeight="Bold"
@@ -129,7 +129,7 @@
                 <ScrollViewer.Resources>
                     <Style TargetType="ScrollBar" BasedOn="{StaticResource TodoScrollBarStyle}" />
                 </ScrollViewer.Resources>
-                <ItemsControl ItemsSource="{Binding TodayTasks}" AlternationCount="6">
+                <ItemsControl ItemsSource="{Binding Tasks}" AlternationCount="6">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Grid x:Name="TaskRow" MinHeight="62" Margin="0,0,0,8">
@@ -148,7 +148,8 @@
                                 <CheckBox Grid.Column="1"
                                           Style="{StaticResource TodoCheckBoxStyle}"
                                           IsChecked="{Binding Status, Converter={StaticResource TaskStatusToBoolean}, Mode=OneWay}"
-                                          IsHitTestVisible="False"
+                                          IsEnabled="{Binding DataContext.IsReady, RelativeSource={RelativeSource AncestorType=controls:TodayTodoList}}"
+                                          Click="TaskCheckBox_Click"
                                           VerticalAlignment="Center" />
 
                                 <Border Grid.Column="2"

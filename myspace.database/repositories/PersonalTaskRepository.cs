@@ -27,6 +27,15 @@ namespace myspace.database.repositories
                              .AsQueryable();
         }
 
+        public IQueryable<PersonalTask> GetMonthTasksQueryable(int month)
+        {
+            return _dbContext.PersonalTasks
+                             .Where(i => i.StartTimestamp.HasValue && i.StartTimestamp.Value.Month == month ||
+                                         i.LimitTimestamp.HasValue && i.LimitTimestamp.Value.Month == month ||
+                                         i.EndTimestamp.HasValue && i.EndTimestamp.Value.Month == month)
+                             .AsQueryable();
+        }
+
         public async Task<IEnumerable<PersonalTask>> GetTodayTasksAsync(CancellationToken cancellationToken = default)
         {
             return await GetTodayTasksQueryable().ToListAsync(cancellationToken);
@@ -51,6 +60,21 @@ namespace myspace.database.repositories
         #endregion
 
         #endregion
+
+        public async Task<IEnumerable<PersonalTask>> GetTasksForDateAsync(DateTime date, CancellationToken cancellationToken = default)
+        {
+            var startOfDay = date.Date;
+            var endOfDay = startOfDay.AddDays(1);
+
+            return await _dbContext.PersonalTasks
+                                    .Where(task =>
+                                        (task.StartTimestamp >= startOfDay && task.StartTimestamp < endOfDay) ||
+                                        (task.LimitTimestamp >= startOfDay && task.LimitTimestamp < endOfDay) ||
+                                        (task.EndTimestamp >= startOfDay && task.EndTimestamp < endOfDay))
+                                    .OrderBy(task => task.StartTimestamp ?? task.LimitTimestamp ?? task.EndTimestamp)
+                                    .ThenBy(task => task.Name)
+                                    .ToListAsync(cancellationToken);
+        }
 
         public async Task<IEnumerable<PersonalTask>> GetWindowTasksAsync(EWindowPeriod? eWindowPeriod = EWindowPeriod.ThisWeek, CancellationToken cancellationToken = default)
         {
@@ -105,6 +129,17 @@ namespace myspace.database.repositories
                                                             (i.LimitTimestamp >= startDate &&
                                                              i.LimitTimestamp <= limitDate))
                                                  .ToListAsync(cancellationToken);
+        }
+
+        public async Task DeleteTasksAsync(IEnumerable<Guid> tasks, CancellationToken cancellationToken = default)
+        {
+            var taskIds = tasks.Distinct().ToArray();
+            if (taskIds.Length == 0)
+                return;
+
+            await _dbContext.PersonalTasks
+                            .Where(task => taskIds.Contains(task.Id))
+                            .ExecuteDeleteAsync(cancellationToken);
         }
     }
 }

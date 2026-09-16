@@ -1,4 +1,5 @@
-﻿using myspace.application.interfaces;
+﻿using Microsoft.EntityFrameworkCore;
+using myspace.application.interfaces;
 using myspace.application.models.results;
 using myspace.database.entities;
 using myspace.database.interfaces;
@@ -11,7 +12,7 @@ namespace myspace.application.services
         private readonly IPersonalTaskRepository _personalTaskRepository = personalTaskRepository;
         public async Task<PersonalTaskResult> AddPersonalTaskAsync(PersonalTask task)
         {
-            task.StartTimestamp ??= DateTime.UtcNow;
+            task.StartTimestamp ??= DateTime.Now;
 
             var existingTasks = await _personalTaskRepository.GetConflictTasksAsync(task.StartTimestamp.GetValueOrDefault(), task.EndTimestamp);
 
@@ -24,9 +25,28 @@ namespace myspace.application.services
             return new PersonalTaskResult(true, "Task added successfully.");
         }
 
+        public async Task<PersonalTaskResult> UpdatePersonalTaskAsync(PersonalTask task, CancellationToken cancellationToken = default)
+        {
+            var existingTasks = await _personalTaskRepository.GetConflictTasksAsync(task.StartTimestamp.GetValueOrDefault(), task.EndTimestamp, cancellationToken);
+
+            if (existingTasks.Any(t => t.Id != task.Id))
+            {
+                return new PersonalTaskResult(false, "Task conflicts with existing tasks.", existingTasks);
+            }
+
+            await _personalTaskRepository.UpdateAsync(task);
+            return new PersonalTaskResult(true, "Task updated successfully.");
+        }
+
+
         public async Task<IEnumerable<PersonalTask>> GetTodayTasksAsync(CancellationToken cancellationToken = default)
         {
             return await _personalTaskRepository.GetTodayTasksAsync(cancellationToken);
+        }
+
+        public async Task<IEnumerable<PersonalTask>> GetAllTasksAsync(CancellationToken cancellationToken = default)
+        {
+            return await _personalTaskRepository.GetAsync();
         }
 
         public async Task<int> GetTodayTasksCountAsync(CancellationToken cancellationToken = default)
@@ -46,6 +66,11 @@ namespace myspace.application.services
             return count;
         }
 
+        public async Task<IEnumerable<PersonalTask>> GetTasksForDateAsync(DateTime date, CancellationToken cancellationToken = default)
+        {
+            return await _personalTaskRepository.GetTasksForDateAsync(date, cancellationToken);
+        }
+
         public async Task<IEnumerable<PersonalTask>> GetWindowTasksAsync(EWindowPeriod? eWindowPeriod = EWindowPeriod.ThisWeek, CancellationToken cancellationToken = default)
         {
             return await _personalTaskRepository.GetWindowTasksAsync(eWindowPeriod, cancellationToken);
@@ -59,6 +84,16 @@ namespace myspace.application.services
         public async Task<IEnumerable<PersonalTask>> GetConflictTasksAsync(DateTime startDate, DateTime? endDate = null, CancellationToken cancellationToken = default)
         {
             return await _personalTaskRepository.GetConflictTasksAsync(startDate, endDate, cancellationToken);
+        }
+
+        public async Task<IEnumerable<PersonalTask>> GetMonthTasksAsync(int month, CancellationToken cancellationToken = default)
+        {
+            return await _personalTaskRepository.GetMonthTasksQueryable(month).ToListAsync(cancellationToken);
+        }
+
+        public async Task DeleteTasksAsync(IEnumerable<Guid> tasks, CancellationToken cancellationToken = default)
+        {
+            await _personalTaskRepository.DeleteTasksAsync(tasks, cancellationToken);
         }
     }
 }

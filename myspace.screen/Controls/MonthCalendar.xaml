@@ -109,7 +109,53 @@
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7" Rows="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Button Content="{Binding DayNumber}" Tag="{Binding Date}" Click="Day_Click" Style="{StaticResource CalendarDayButton}" AutomationProperties.Name="{Binding Date, StringFormat='{}{0:MMMM d, yyyy}'}" />
+                        <Button Tag="{Binding Date}"
+                                Click="Day_Click"
+                                PreviewMouseLeftButtonDown="Day_PreviewMouseLeftButtonDown"
+                                Style="{StaticResource CalendarDayButton}"
+                                ToolTipService.IsEnabled="{Binding HasTasks}"
+                                ToolTipService.InitialShowDelay="220"
+                                AutomationProperties.Name="{Binding Date, StringFormat='{}{0:MMMM d, yyyy}'}">
+                            <Button.Content>
+                                <Grid Width="46" Height="45">
+                                    <TextBlock Text="{Binding DayNumber}" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                                    <TextBlock Text="♥"
+                                               Foreground="{StaticResource Y2kRoseBrush}"
+                                               FontFamily="Segoe UI Symbol"
+                                               FontSize="18"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Bottom"
+                                               Visibility="{Binding HasTasks, Converter={StaticResource BooleanVisibility}}" />
+                                </Grid>
+                            </Button.Content>
+                            <Button.ToolTip>
+                                <ToolTip Background="{DynamicResource SurfaceBrush}"
+                                         Foreground="{DynamicResource SurfaceForegroundBrush}"
+                                         BorderBrush="{StaticResource PastelYellowBrush}"
+                                         BorderThickness="2"
+                                         Padding="12">
+                                    <StackPanel>
+                                        <TextBlock Text="TASKS"
+                                                   Style="{StaticResource FieldLabelStyle}"
+                                                   Margin="0,0,0,7" />
+                                        <ItemsControl ItemsSource="{Binding Tasks}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,3">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="42" />
+                                                            <ColumnDefinition Width="Auto" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Text="{Binding TimeText}" FontWeight="Bold" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" MaxWidth="230" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </ToolTip>
+                            </Button.ToolTip>
+                        </Button>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

@@ -4,7 +4,8 @@
         xmlns:controls="clr-namespace:myspace.screen.Controls"
         xmlns:config="clr-namespace:myspace.screen.Configuration"
         Title="MySpace" Width="1580" Height="900" MinWidth="1060" MinHeight="600"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="MainWindow_PreviewKeyDown">
     <Window.Resources>
         <Style x:Key="MenuButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -26,6 +27,37 @@
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource SurfaceForegroundBrush}" />
             <Setter Property="BorderBrush" Value="{StaticResource OliveBrush}" />
+        </Style>
+        <Style x:Key="WeekdayToggleStyle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SurfaceForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="MinWidth" Value="48" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="Margin" Value="0,0,7,7" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="Frame"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="11"
+                                Padding="10,7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentBrush}" /></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Frame" Property="Background" Value="{StaticResource PinkBrush}" /><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentDarkBrush}" /><Setter Property="Foreground" Value="{StaticResource InkBrush}" /></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderThickness" Value="2" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 
@@ -106,7 +138,7 @@
                                     <Button Content="＋  Add task" Command="{Binding AddCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,10" HorizontalContentAlignment="Left" />
                                     <Button Content="Today" Command="{Binding TodayCommand}" Style="{StaticResource CoralMenuButtonStyle}" />
                                     <Button Content="Pending" Command="{Binding PendingCommand}" Style="{StaticResource MintMenuButtonStyle}" />
-                                    <Button Content="Delete task" IsEnabled="False" Style="{StaticResource MenuButtonStyle}" ToolTipService.ShowOnDisabled="True" ToolTip="Task deletion is not yet available in the task service." />
+                                    <Button Content="Admin tasks" Click="AdminTasksButton_Click" Style="{StaticResource MenuButtonStyle}" />
                                     <Border Height="1" Background="{StaticResource LineBrush}" Margin="4,5,4,15" />
                                     <TextBlock Text="WEEK" Style="{StaticResource FieldLabelStyle}" />
                                     <ComboBox ItemsSource="{Binding WindowPeriods}" SelectedItem="{Binding SelectedWindow}" IsEnabled="{Binding IsReady}" AutomationProperties.Name="Week" Margin="0,0,0,8" />
@@ -182,10 +214,12 @@
                                                         HorizontalAlignment="Left"
                                                         Margin="0,0,0,8" />
 
-                                    <controls:MonthCalendar Grid.Row="1"
+                                    <controls:MonthCalendar x:Name="MonthCalendarBlock"
+                                                            Grid.Row="1"
                                                             Width="660"
                                                             Height="460"
-                                                            HorizontalAlignment="Left" />
+                                                            HorizontalAlignment="Left"
+                                                            Tasks="{Binding CalendarTasks}" />
 
                                     <controls:AssetSlot Grid.Row="2"
                                                         Asset="{x:Static config:VisualAssets.CalendarFooterElement}"
@@ -214,8 +248,62 @@
                                     Grid.Column="2"
                                     Background="Transparent" />
 
-                            <Border Grid.Row="1" Grid.ColumnSpan="3" Panel.ZIndex="20" VerticalAlignment="Top" Background="#FFFFF5C8" BorderBrush="#FFE0AF45" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,15" Visibility="{Binding HasFeedback, Converter={StaticResource BooleanVisibility}}">
-                                <TextBlock Text="{Binding Feedback}" TextWrapping="Wrap" Foreground="#FF6B4917" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" />
+                            <Border x:Name="FeedbackToast"
+                                    Grid.Row="0"
+                                    Grid.RowSpan="2"
+                                    Grid.Column="1"
+                                    Panel.ZIndex="20"
+                                    Width="350"
+                                    MaxWidth="350"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Bottom"
+                                    BorderThickness="2"
+                                    CornerRadius="18"
+                                    Padding="16,12"
+                                    Margin="0,0,10,24"
+                                    Visibility="{Binding HasFeedback, Converter={StaticResource BooleanVisibility}}">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#FFFFF5C8" />
+                                        <Setter Property="BorderBrush" Value="#FFE0AF45" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding FeedbackIsSuccess}" Value="True">
+                                                <Setter Property="Background" Value="#FFF2FBEF" />
+                                                <Setter Property="BorderBrush" Value="#FFB5E8A4" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.28" Color="#59213F" />
+                                </Border.Effect>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="28" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="22" Height="22" CornerRadius="11" Background="{StaticResource PastelYellowBrush}" HorizontalAlignment="Left">
+                                        <TextBlock HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Black">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="!" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding FeedbackIsSuccess}" Value="True">
+                                                            <Setter Property="Text" Value="✓" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Border>
+                                    <TextBlock Grid.Column="1"
+                                               Text="{Binding Feedback}"
+                                               TextWrapping="Wrap"
+                                               Foreground="{StaticResource OliveBrush}"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center"
+                                               AutomationProperties.LiveSetting="Polite" />
+                                </Grid>
                             </Border>
 
                             <Border Grid.Row="1" Grid.ColumnSpan="3" Panel.ZIndex="10" VerticalAlignment="Stretch" Style="{StaticResource WindowPanelStyle}" Visibility="{Binding ShowList, Converter={StaticResource BooleanVisibility}}">
@@ -256,54 +344,6 @@
                                 </Grid>
                             </Border>
 
-                            <Border Grid.Row="1" Grid.ColumnSpan="3" Panel.ZIndex="11" VerticalAlignment="Stretch" Style="{StaticResource WindowPanelStyle}" Visibility="{Binding ShowEditor, Converter={StaticResource BooleanVisibility}}">
-                                <Grid IsEnabled="{Binding IsReady}">
-                                    <Grid.RowDefinitions><RowDefinition Height="44" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                                    <Border Background="{StaticResource HeaderBrush}" BorderBrush="{StaticResource InkBrush}" BorderThickness="0,0,0,1" Padding="15,0">
-                                        <TextBlock Text="ADD TASK" FontFamily="{StaticResource PanelTitleFont}" Foreground="{StaticResource InkBrush}" FontSize="19" FontWeight="Bold" VerticalAlignment="Center" />
-                                    </Border>
-                                    <Grid Grid.Row="1" Margin="22">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="18" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                                        <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,14">
-                                            <TextBlock Text="TASK NAME" Style="{StaticResource FieldLabelStyle}" />
-                                            <TextBox Text="{Binding TaskName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Task name" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,0,0,14">
-                                            <TextBlock Text="DESCRIPTION · OPTIONAL" Style="{StaticResource FieldLabelStyle}" />
-                                            <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" AutomationProperties.Name="Description" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,14">
-                                            <TextBlock Text="TYPE" Style="{StaticResource FieldLabelStyle}" />
-                                            <ComboBox ItemsSource="{Binding TaskTypes}" SelectedItem="{Binding TaskType}" AutomationProperties.Name="Type" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,14">
-                                            <TextBlock Text="TOPIC" Style="{StaticResource FieldLabelStyle}" />
-                                            <ComboBox ItemsSource="{Binding Topics}" SelectedItem="{Binding Topic}" AutomationProperties.Name="Topic" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="3" Grid.ColumnSpan="3" Margin="0,0,0,14">
-                                            <TextBlock Text="CRON · REQUIRED FOR CURRENT TASKS" Style="{StaticResource FieldLabelStyle}" />
-                                            <TextBox Text="{Binding Cron, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Cron" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="4" Grid.Column="0" Margin="0,0,0,14">
-                                            <TextBlock Text="START · YYYY-MM-DD HH:MM" Style="{StaticResource FieldLabelStyle}" />
-                                            <TextBox Text="{Binding Start, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Start" />
-                                            <TextBlock Text="END · OPTIONAL" Style="{StaticResource FieldLabelStyle}" Margin="0,12,0,5" />
-                                            <TextBox Text="{Binding End, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="End" />
-                                        </StackPanel>
-                                        <StackPanel Grid.Row="4" Grid.Column="2" Margin="0,0,0,14">
-                                            <TextBlock Text="DEADLINE · OPTIONAL" Style="{StaticResource FieldLabelStyle}" />
-                                            <TextBox Text="{Binding Deadline, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Deadline" />
-                                            <TextBlock Text="NOTES · OPTIONAL" Style="{StaticResource FieldLabelStyle}" Margin="0,12,0,5" />
-                                            <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="Notes" />
-                                        </StackPanel>
-                                        <WrapPanel Grid.Row="5" Grid.ColumnSpan="3" HorizontalAlignment="Right" Margin="0,7,0,0">
-                                            <Button Content="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource GhostButtonStyle}" MinWidth="105" Margin="0,0,11,0" />
-                                            <Button Content="Save task" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButtonStyle}" MinWidth="145" />
-                                        </WrapPanel>
-                                    </Grid>
-                                </Grid>
-                            </Border>
                         </Grid>
                 </Grid>
 
@@ -314,5 +354,238 @@
                 </Border>
             </Grid>
         </Border>
+
+        <Grid x:Name="AddTaskModal"
+              Panel.ZIndex="100"
+              Background="#8F351428"
+              Visibility="{Binding ShowEditor, Converter={StaticResource BooleanVisibility}}"
+              IsVisibleChanged="AddTaskModal_IsVisibleChanged"
+              AutomationProperties.Name="Add task dialog">
+            <Border Width="880"
+                    MaxHeight="760"
+                    Margin="32"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Style="{StaticResource WindowPanelStyle}"
+                    Background="Transparent">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="8" Opacity="0.42" Color="#351428" />
+                </Border.Effect>
+                <Grid IsEnabled="{Binding IsReady}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="54" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Background="{StaticResource PastelYellowBrush}"
+                            BorderBrush="{StaticResource InkBrush}"
+                            BorderThickness="0,0,0,2"
+                            Padding="18,0">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="24" Height="24" Background="White" BorderBrush="{StaticResource OliveBrush}" BorderThickness="2" CornerRadius="4">
+                                    <TextBlock Text="＋" FontFamily="{StaticResource PixelFont}" FontSize="14" FontWeight="Black" Foreground="{StaticResource OliveBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="ADD TASK"
+                                           FontFamily="{StaticResource PixelFont}"
+                                           Foreground="{StaticResource OliveBrush}"
+                                           FontSize="18"
+                                           FontWeight="Bold"
+                                           Margin="11,0,0,0"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button Content="×"
+                                    Command="{Binding CancelCommand}"
+                                    Style="{StaticResource GhostButtonStyle}"
+                                    Width="38"
+                                    Height="34"
+                                    MinHeight="34"
+                                    Padding="0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    FontSize="20"
+                                    ToolTip="Close"
+                                    AutomationProperties.Name="Close add task dialog" />
+                        </Grid>
+                    </Border>
+
+                    <ScrollViewer Grid.Row="1"
+                                  Background="{DynamicResource SurfaceBrush}"
+                                  VerticalScrollBarVisibility="Auto"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <Grid Margin="26,22,26,26">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="18" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="24" />
+                                <ColumnDefinition Width="170" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <controls:AssetSlot Grid.RowSpan="8"
+                                                Grid.ColumnSpan="5"
+                                                Asset="{x:Static config:VisualAssets.AddTaskBackground}"
+                                                ShowPlaceholder="False"
+                                                Frameless="True" />
+                            <Border Grid.RowSpan="8"
+                                    Grid.ColumnSpan="5"
+                                    Background="{DynamicResource SurfaceStrongOverlayBrush}"
+                                    CornerRadius="5" />
+
+                            <controls:AssetSlot Grid.Row="0"
+                                                Grid.RowSpan="7"
+                                                Grid.Column="4"
+                                                Asset="{x:Static config:VisualAssets.AddTaskElement}"
+                                                PlaceholderText="&lt;some element here&gt;"
+                                                Frameless="True"
+                                                HorizontalAlignment="Stretch"
+                                                VerticalAlignment="Stretch" />
+
+                            <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Margin="0,0,0,14">
+                                <TextBlock Text="TASK NAME" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox x:Name="TaskNameTextBox" Text="{Binding TaskName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Task name" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,0,0,14">
+                                <TextBlock Text="DESCRIPTION · OPTIONAL" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" AutomationProperties.Name="Description" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,0,14">
+                                <TextBlock Text="TYPE" Style="{StaticResource FieldLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding TaskTypes}" SelectedItem="{Binding TaskType}" AutomationProperties.Name="Type" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="2" Margin="0,0,0,14">
+                                <TextBlock Text="TOPIC" Style="{StaticResource FieldLabelStyle}" />
+                                <ComboBox ItemsSource="{Binding Topics}" SelectedItem="{Binding Topic}" AutomationProperties.Name="Topic" />
+                            </StackPanel>
+                            <Border Grid.Row="3"
+                                    Grid.ColumnSpan="3"
+                                    Background="#66FFC8C4"
+                                    BorderBrush="{StaticResource LineBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="14"
+                                    Margin="0,0,0,14"
+                                    Visibility="{Binding IsCurrentTask, Converter={StaticResource BooleanVisibility}}">
+                                <StackPanel>
+                                    <TextBlock Text="REPEAT" Style="{StaticResource FieldLabelStyle}" />
+                                    <ItemsControl ItemsSource="{Binding RecurrenceDays}" Margin="0,2,0,7">
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <ToggleButton Content="{Binding Label}"
+                                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                              Style="{StaticResource WeekdayToggleStyle}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="TIME" Style="{StaticResource FieldLabelStyle}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <ComboBox ItemsSource="{Binding Hours}"
+                                                  Text="{Binding RecurrenceHour, UpdateSourceTrigger=PropertyChanged}"
+                                                  IsEditable="True"
+                                                  IsTextSearchEnabled="False"
+                                                  MaxDropDownHeight="220"
+                                                  Width="82"
+                                                  PreviewMouseWheel="TimeComboBox_PreviewMouseWheel"
+                                                  AutomationProperties.Name="Recurrence hour" />
+                                        <TextBlock Text=":" FontSize="18" FontWeight="Bold" Margin="8,0" VerticalAlignment="Center" />
+                                        <ComboBox ItemsSource="{Binding Minutes}"
+                                                  Text="{Binding RecurrenceMinute, UpdateSourceTrigger=PropertyChanged}"
+                                                  IsEditable="True"
+                                                  IsTextSearchEnabled="False"
+                                                  MaxDropDownHeight="220"
+                                                  Width="82"
+                                                  PreviewMouseWheel="TimeComboBox_PreviewMouseWheel"
+                                                  AutomationProperties.Name="Recurrence minute" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel Grid.Row="4" Grid.Column="0" Margin="0,0,0,14">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsCurrentTask}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="START · OPTIONAL" Style="{StaticResource FieldLabelStyle}" />
+                                <controls:DateTimePicker SelectedDateTime="{Binding StartDateTime, Mode=TwoWay}" AutomationProperties.Name="Start date and time" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="4" Grid.Column="2" Margin="0,0,0,14">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsCurrentTask}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="END · OPTIONAL" Style="{StaticResource FieldLabelStyle}" />
+                                <controls:DateTimePicker SelectedDateTime="{Binding EndDateTime, Mode=TwoWay}" AutomationProperties.Name="End date and time" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="5" Grid.Column="0" Margin="0,0,0,14">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsCurrentTask}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="DEADLINE · OPTIONAL" Style="{StaticResource FieldLabelStyle}" />
+                                <controls:DateTimePicker SelectedDateTime="{Binding DeadlineDateTime, Mode=TwoWay}" AutomationProperties.Name="Deadline date and time" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="4" Grid.Column="0" Margin="0,0,0,14">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsCurrentTask}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="START DATE" Style="{StaticResource FieldLabelStyle}" />
+                                <controls:CalendarDatePicker SelectedDate="{Binding StartDateTime, Mode=TwoWay}" AutomationProperties.Name="Start date" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="5" Grid.Column="2" Margin="0,0,0,14">
+                                <TextBlock Text="NOTES · OPTIONAL" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="Notes" />
+                            </StackPanel>
+
+                            <Border Grid.Row="6"
+                                    Grid.ColumnSpan="3"
+                                    Background="#FFFFF5C8"
+                                    BorderBrush="#FFE0AF45"
+                                    BorderThickness="1"
+                                    CornerRadius="5"
+                                    Padding="12,9"
+                                    Margin="0,0,0,14"
+                                    Visibility="{Binding HasFeedback, Converter={StaticResource BooleanVisibility}}">
+                                <TextBlock Text="{Binding Feedback}" TextWrapping="Wrap" Foreground="#FF6B4917" FontWeight="SemiBold" AutomationProperties.LiveSetting="Polite" />
+                            </Border>
+
+                            <Grid Grid.Row="7" Grid.ColumnSpan="5" Margin="0,2,0,0">
+                                <TextBlock Text="Press Esc to close"
+                                           Style="{StaticResource BodyMutedStyle}"
+                                           FontSize="12"
+                                           VerticalAlignment="Center" />
+                                <WrapPanel HorizontalAlignment="Right">
+                                    <Button Content="Cancel" Command="{Binding CancelCommand}" Style="{StaticResource GhostButtonStyle}" MinWidth="105" Margin="0,0,11,0" />
+                                    <Button Content="Save task" Command="{Binding SaveCommand}" Style="{StaticResource PrimaryButtonStyle}" MinWidth="145" IsDefault="True" />
+                                </WrapPanel>
+                            </Grid>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
     </Grid>
 </Window>
