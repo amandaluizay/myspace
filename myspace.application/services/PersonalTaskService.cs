@@ -22,6 +22,7 @@ namespace myspace.application.services
             }
 
             await _personalTaskRepository.AddAsync(task);
+
             return new PersonalTaskResult(true, "Task added successfully.");
         }
 

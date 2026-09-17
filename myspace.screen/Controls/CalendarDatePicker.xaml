@@ -3,17 +3,30 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <Grid>
         <Button x:Name="CalendarButton"
-                Content="📅"
                 Style="{StaticResource GhostButtonStyle}"
                 Width="46"
                 Height="42"
                 MinHeight="42"
                 Padding="0"
+                HorizontalAlignment="Left"
+                HorizontalContentAlignment="Stretch"
                 Click="CalendarButton_Click"
-                FontFamily="Segoe UI Emoji"
-                FontSize="20"
                 ToolTip="Choose start date"
-                AutomationProperties.Name="Choose start date" />
+                AutomationProperties.Name="Choose start date">
+            <Grid>
+                <TextBlock x:Name="DateText"
+                           Text="Choose a date"
+                           Margin="13,0,48,0"
+                           VerticalAlignment="Center"
+                           Visibility="Collapsed" />
+                <TextBlock x:Name="CalendarIcon"
+                           Text="📅"
+                           FontFamily="Segoe UI Emoji"
+                           FontSize="20"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Grid>
+        </Button>
 
         <Popup x:Name="CalendarPopup"
                PlacementTarget="{Binding ElementName=CalendarButton}"

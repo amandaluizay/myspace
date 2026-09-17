@@ -41,7 +41,7 @@ public static class VisualAssets
 
     // Add task modal
     public static Asset AddTaskBackground { get; } = new("", DisplayMode.Fill);
-    public static Asset AddTaskElement { get; } = new("", DisplayMode.Fit);
+    public static Asset AddTaskElement { get; } = new("Novo Projeto (7).png", DisplayMode.Fill);
 
     // Today's to-do list
     public static Asset TodoListBackground { get; } = new("swirle.jpeg", DisplayMode.Fill);

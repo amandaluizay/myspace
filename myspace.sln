@@ -31,6 +31,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "screen", "screen", "{F60ED9
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "myspace.screen", "myspace.screen\myspace.screen.csproj", "{11477889-E052-F03F-ACBE-CCC15A6E165B}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "worker", "worker", "{C23D14D5-AF98-4AA7-BAD6-7F003A81B6C2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "worker", "worker\worker.csproj", "{71A0DEEB-02F4-4EFE-BCB2-E730435BB044}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -61,6 +65,10 @@ Global
 		{11477889-E052-F03F-ACBE-CCC15A6E165B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{11477889-E052-F03F-ACBE-CCC15A6E165B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{11477889-E052-F03F-ACBE-CCC15A6E165B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{71A0DEEB-02F4-4EFE-BCB2-E730435BB044}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{71A0DEEB-02F4-4EFE-BCB2-E730435BB044}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{71A0DEEB-02F4-4EFE-BCB2-E730435BB044}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{71A0DEEB-02F4-4EFE-BCB2-E730435BB044}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -72,6 +80,7 @@ Global
 		{7C774FA5-95D9-449C-BB09-8CA2168A7E5D} = {966F0AC7-9ED2-4663-816A-2C133CF66A1A}
 		{61FEEFFE-8D2A-4037-9F35-3A228EEE22A1} = {58906789-5943-4712-860A-C794A7086174}
 		{11477889-E052-F03F-ACBE-CCC15A6E165B} = {F60ED96D-1BCB-4928-8537-E85AAA36722F}
+		{71A0DEEB-02F4-4EFE-BCB2-E730435BB044} = {C23D14D5-AF98-4AA7-BAD6-7F003A81B6C2}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {065ECCE4-38BA-46B5-B9D3-3C132C26DBBD}

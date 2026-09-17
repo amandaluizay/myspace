@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Cronos" Version="0.13.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\myspace.database\myspace.database.csproj" />
     <ProjectReference Include="..\myspace.domain\myspace.domain.csproj" />
     <ProjectReference Include="..\myspace.shared\myspace.shared.csproj" />

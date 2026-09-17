@@ -284,8 +284,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 !int.TryParse(RecurrenceMinute, out var minute) || minute is < 0 or > 59)
             { Feedback = "Enter a recurrence time between 00:00 and 23:59."; return; }
             cron = CronHelper.GetCronExpression(selectedDays, hour, minute);
-            if (startDateTime.HasValue)
-                startDateTime = startDateTime.Value.Date.AddHours(hour).AddMinutes(minute);
+            startDateTime = GetNextCurrentTaskStart(selectedDays, hour, minute, startDateTime);
         }
         if (endDateTime.HasValue && endDateTime <= (startDateTime ?? DateTime.Now)) { Feedback = "End must be after start."; return; }
         var now = DateTime.Now;
@@ -322,6 +321,26 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (_query is not null) await LoadAsync(ListTitle, _query);
         FeedbackIsSuccess = true;
         Feedback = result.Message;
+    }
+
+    private static DateTime GetNextCurrentTaskStart(
+        IReadOnlyCollection<ECronWeekday> recurrenceDays,
+        int hour,
+        int minute,
+        DateTime? selectedStart)
+    {
+        var searchFrom = selectedStart?.Date ?? DateTime.Now;
+        var candidate = searchFrom.Date.AddHours(hour).AddMinutes(minute);
+
+        for (var offset = 0; offset <= 7; offset++)
+        {
+            var occurrence = candidate.AddDays(offset);
+            if (occurrence >= searchFrom && recurrenceDays.Contains((ECronWeekday)occurrence.DayOfWeek))
+                return occurrence;
+        }
+
+        // RecurrenceDays is validated before this method is called.
+        return candidate;
     }
 
     private void OpenAddTask(DateTime? startDateTime = null)

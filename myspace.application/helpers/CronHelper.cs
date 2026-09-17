@@ -1,4 +1,6 @@
-﻿namespace myspace.application.helpers
+﻿using Cronos;
+
+namespace myspace.application.helpers
 {
     public static class CronHelper
     {
@@ -16,6 +18,17 @@
 
             // Cron expression format: "minute hour day-of-month month day-of-week"
             return $"{minuteString} {hourString} * * {weekdayString}";
+        }
+
+        public static DateTime? GetNextRun(string cronExpression, DateTime lastExecutionAt, TimeZoneInfo timeZone)
+        {
+            var cron = CronExpression.Parse(cronExpression);
+
+            return cron.GetNextOccurrence(
+                lastExecutionAt,
+                timeZone,
+                inclusive: false
+            );
         }
     }
 
