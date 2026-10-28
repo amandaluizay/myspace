@@ -14,4 +14,8 @@
   <ItemGroup>
     <ProjectReference Include="..\myspace.shared\myspace.shared.csproj" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="consumers\task\currentTask\" />
+  </ItemGroup>
 </Project>

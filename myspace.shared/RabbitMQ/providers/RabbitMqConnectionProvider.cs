@@ -5,7 +5,7 @@ using RabbitMQ.Client;
 
 namespace myspace.shared.RabbitMQ.providers
 {
-    internal sealed class RabbitMqConnectionProvider(IOptions<RabbitMqConfig> config)
+    public sealed class RabbitMqConnectionProvider(IOptions<RabbitMqConfig> config)
         : IRabbitMqConnectionProvider, IAsyncDisposable
     {
         private readonly RabbitMqConfig _config = config.Value;

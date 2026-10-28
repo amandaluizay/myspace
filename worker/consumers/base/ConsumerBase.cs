@@ -5,15 +5,15 @@ using System.Reflection;
 using System.Text.Json;
 using worker.attributes;
 
-namespace worker
+namespace worker.consumers.@base
 {
-    public abstract class WorkerBase<TMessage>: BackgroundService
+    public abstract class ConsumerBase<TMessage>: BackgroundService
     {
         private readonly IRabbitMqConnectionProvider _connectionProvider;
         private readonly IServiceScopeFactory _scopeFactory;
         private readonly ILogger _logger;
 
-        protected WorkerBase(
+        protected ConsumerBase(
             IRabbitMqConnectionProvider connectionProvider,
             IServiceScopeFactory scopeFactory,
             ILogger logger)

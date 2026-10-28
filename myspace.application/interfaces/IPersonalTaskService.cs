@@ -18,5 +18,6 @@ namespace myspace.application.interfaces
         Task<IEnumerable<PersonalTask>> GetMonthTasksAsync(int month, CancellationToken cancellationToken = default);
         Task<PersonalTaskResult> UpdatePersonalTaskAsync(PersonalTask task, CancellationToken cancellationToken = default);
         Task DeleteTasksAsync(IEnumerable<Guid> tasks, CancellationToken cancellationToken = default);
+        Task<PersonalTaskResult> AddCurrentTaskAsync(PersonalTask task);
     }
 }

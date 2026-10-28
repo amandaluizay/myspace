@@ -29,5 +29,8 @@ namespace myspace.database.entities
         // when the task was actually marked as finalized (completed or not)
         public DateTime? ClosedTimestamp { get; set; }
         public string? ClosedReason { get; set; }
+
+        public Guid? ParentTaskId { get; set; }
+        public PersonalTask? ParentTask { get; set; }
     }
 }

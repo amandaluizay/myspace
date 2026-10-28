@@ -4,12 +4,15 @@ using myspace.application.models.results;
 using myspace.database.entities;
 using myspace.database.interfaces;
 using myspace.domain.enums;
+using myspace.shared.RabbitMQ.interfaces;
+using myspace.shared.Statics;
 
 namespace myspace.application.services
 {
-    public class PersonalTaskService(IPersonalTaskRepository personalTaskRepository) : IPersonalTaskService
+    public class PersonalTaskService(IPersonalTaskRepository personalTaskRepository, IRabbitMqService rabbitMqService) : IPersonalTaskService
     {
         private readonly IPersonalTaskRepository _personalTaskRepository = personalTaskRepository;
+        private readonly IRabbitMqService _rabbitMqService = rabbitMqService;
         public async Task<PersonalTaskResult> AddPersonalTaskAsync(PersonalTask task)
         {
             task.StartTimestamp ??= DateTime.Now;
@@ -26,6 +29,18 @@ namespace myspace.application.services
             return new PersonalTaskResult(true, "Task added successfully.");
         }
 
+        public async Task<PersonalTaskResult> AddCurrentTaskAsync(PersonalTask task)
+        {
+            await AddPersonalTaskAsync(task);
+
+            if(task.ParentTaskId == null || task.ParentTaskId == Guid.Empty)
+            {
+                await _rabbitMqService.PublishAsync(QueuesConfigurations.Names.AddCurrentTasksQueue, task);
+            }
+
+            return new PersonalTaskResult(true, "Task added successfully, the others current tasks is being added.");
+        }
+
         public async Task<PersonalTaskResult> UpdatePersonalTaskAsync(PersonalTask task, CancellationToken cancellationToken = default)
         {
             var existingTasks = await _personalTaskRepository.GetConflictTasksAsync(task.StartTimestamp.GetValueOrDefault(), task.EndTimestamp, cancellationToken);
@@ -38,7 +53,6 @@ namespace myspace.application.services
             await _personalTaskRepository.UpdateAsync(task);
             return new PersonalTaskResult(true, "Task updated successfully.");
         }
-
 
         public async Task<IEnumerable<PersonalTask>> GetTodayTasksAsync(CancellationToken cancellationToken = default)
         {
