@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\myspace.application\myspace.application.csproj" />
     <ProjectReference Include="..\myspace.database\myspace.database.csproj" />
     <ProjectReference Include="..\myspace.shared\myspace.shared.csproj" />
   </ItemGroup>

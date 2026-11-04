@@ -296,7 +296,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
             LimitTimestamp = deadlineDateTime, Notes = Notes.Trim(), CreatedTimestamp = now, ModifiedTimestamp = now
         };
         using var scope = _scopeFactory.CreateScope();
-        var result = await scope.ServiceProvider.GetRequiredService<IPersonalTaskService>().AddPersonalTaskAsync(task);
+        var service = scope.ServiceProvider.GetRequiredService<IPersonalTaskService>();
+        var result = IsCurrentTask
+            ? await service.AddCurrentTaskAsync(task)
+            : await service.AddPersonalTaskAsync(task);
         if (!result.IsSuccess)
         {
             Feedback = result.Message;

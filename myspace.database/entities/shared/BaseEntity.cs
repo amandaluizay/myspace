@@ -2,7 +2,7 @@
 
 namespace myspace.database.entities.shared
 {
-    public class BaseEntity : IEntity
+    public abstract class BaseEntity : IEntity
     {
         public Guid Id { get; set; }
         public DateTime CreatedTimestamp { get; set; }

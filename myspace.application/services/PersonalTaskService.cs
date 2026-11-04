@@ -33,18 +33,24 @@ namespace myspace.application.services
 
         public async Task<PersonalTaskResult> AddCurrentTaskAsync(PersonalTask task)
         {
-            await AddPersonalTaskAsync(task);
+            var result = await AddPersonalTaskAsync(task);
+
+            if (!result.IsSuccess)
+                return result;
 
             if (task.TaskType == ETaskType.Current && (task.ParentTaskId is null || task.ParentTaskId == Guid.Empty))
             {
+                var now = DateTime.UtcNow;
                 var message = new GenerateCurrentTasksMessage(task.Id);
                 var outboxMessage = new OutboxMessage
                 {
                     Id = Guid.NewGuid(),
+                    Name = nameof(GenerateCurrentTasksMessage),
                     Type = nameof(GenerateCurrentTasksMessage),
                     RoutingKey = QueuesConfigurations.Names.AddCurrentTasksQueue,
                     Payload = JsonSerializer.Serialize(message),
-                    CreatedTimestamp = DateTime.UtcNow,
+                    CreatedTimestamp = now,
+                    ModifiedTimestamp = now,
                     Status = EProcessStatus.New
                 };
 

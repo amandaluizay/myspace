@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using myspace.database.interfaces;
 using myspace.database.repositories;
+using myspace.database.repositories.shared;
 
 namespace myspace.database.extensions
 {
@@ -23,6 +24,7 @@ namespace myspace.database.extensions
                 options.EnableSensitiveDataLogging(false);
             });
 
+            services.AddScoped(typeof(IRepository<>), typeof(EFRepository<>));
             services.AddScoped<IPersonalTaskRepository, PersonalTaskRepository>();
             return services;
         }

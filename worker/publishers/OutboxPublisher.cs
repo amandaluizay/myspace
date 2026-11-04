@@ -1,6 +1,9 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
-using myspace.database;
+using myspace.application.extensions;
+using myspace.database.entities;
+using myspace.database.interfaces;
+using myspace.domain.enums;
 using myspace.shared.RabbitMQ.interfaces;
 using RabbitMQ.Client;
 
@@ -74,16 +77,18 @@ namespace worker.publishers
             CancellationToken cancellationToken)
         {
             await using var scope = scopeFactory.CreateAsyncScope();
-            var dbContext = scope.ServiceProvider.GetRequiredService<MySpaceDbContext>();
+            var outboxRepository = scope.ServiceProvider.GetRequiredService<IRepository<OutboxMessage>>();
             var now = DateTime.UtcNow;
 
-            var messages = await dbContext.OutboxMessages
-                .Where(message =>
-                    message.ProcessedAtUtc == null &&
-                    (message.NextAttemptAtUtc == null || message.NextAttemptAtUtc <= now))
-                .OrderBy(message => message.CreatedAtUtc)
-                .Take(BatchSize)
-                .ToListAsync(cancellationToken);
+            var messages = await outboxRepository.Entities
+                                                 .AsNoTracking()
+                                                 .Where(message =>
+                                                       (message.Status == EProcessStatus.New || message.Status == EProcessStatus.Error) &&
+                                                       (message.NextAttemptAtUtc == null || message.NextAttemptAtUtc <= now) &&
+                                                        message.Attempts < 4)
+                                                 .OrderBy(message => message.CreatedTimestamp)
+                                                 .Take(BatchSize)
+                                                 .ToListAsync(cancellationToken);
 
             foreach (var message in messages)
             {
@@ -116,11 +121,12 @@ namespace worker.publishers
                         body: Encoding.UTF8.GetBytes(message.Payload),
                         cancellationToken: cancellationToken);
 
-                    message.ProcessedAtUtc = DateTime.UtcNow;
-                    message.LastError = null;
+                    message.Status = EProcessStatus.Queued;
+                    message.ModifiedTimestamp = DateTime.UtcNow;
+                    message.Error = null;
                     message.NextAttemptAtUtc = null;
 
-                    await dbContext.SaveChangesAsync(cancellationToken);
+                    await outboxRepository.UpdateAsync(message);
 
                     logger.LogInformation(
                         "Outbox message {OutboxMessageId} published to {RoutingKey}",
@@ -133,32 +139,19 @@ namespace worker.publishers
                 }
                 catch (Exception exception)
                 {
-                    message.ProcessedAtUtc = null;
-                    message.Attempts++;
-                    message.LastError = exception.Message.Length <= 4000
-                        ? exception.Message
-                        : exception.Message[..4000];
-                    message.NextAttemptAtUtc = DateTime.UtcNow.Add(GetRetryDelay(message.Attempts));
+                   message.SetErrorWithRetry(exception);
 
-                    await dbContext.SaveChangesAsync(cancellationToken);
+                   await outboxRepository.UpdateAsync(message);
 
                     logger.LogWarning(
                         exception,
                         "Could not publish outbox message {OutboxMessageId}; attempt {Attempt}",
                         message.Id,
                         message.Attempts);
-
-                    throw;
                 }
             }
 
             return messages.Count;
-        }
-
-        private static TimeSpan GetRetryDelay(int attempts)
-        {
-            var seconds = Math.Min(300, Math.Pow(2, Math.Min(attempts, 8)));
-            return TimeSpan.FromSeconds(seconds);
         }
     }
 }

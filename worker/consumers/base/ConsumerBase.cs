@@ -1,4 +1,9 @@
-﻿using myspace.shared.RabbitMQ.interfaces;
+﻿using Microsoft.EntityFrameworkCore;
+using myspace.application.extensions;
+using myspace.database.entities;
+using myspace.database.interfaces;
+using myspace.domain.enums;
+using myspace.shared.RabbitMQ.interfaces;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 using System.Reflection;
@@ -7,7 +12,7 @@ using worker.attributes;
 
 namespace worker.consumers.@base
 {
-    public abstract class ConsumerBase<TMessage>: BackgroundService
+    public abstract class ConsumerBase: BackgroundService
     {
         private readonly IRabbitMqConnectionProvider _connectionProvider;
         private readonly IServiceScopeFactory _scopeFactory;
@@ -94,45 +99,58 @@ namespace worker.consumers.@base
             BasicDeliverEventArgs args,
             CancellationToken stoppingToken)
         {
+            var outboxRepository = CreateScope().ServiceProvider.GetRequiredService<IRepository<OutboxMessage>>();
+            OutboxMessage? message = null;
             try
             {
-                var message = JsonSerializer.Deserialize<TMessage>(args.Body.Span)
+                var jsonMessage = JsonSerializer.Deserialize<OutboxMessage>(args.Body.Span)
                     ?? throw new JsonException(
                        "The message could not be deserialized.");
 
-                await using var scope = _scopeFactory.CreateAsyncScope();
+                message = await outboxRepository.Entities.Where(i => i.Id == jsonMessage.Id).FirstOrDefaultAsync() ??
+                    throw new InvalidOperationException($"Message {jsonMessage.Id} not found");
+
+                message.Status = EProcessStatus.Processing;
+                message.StartTimestamp = DateTime.Now;
+                await outboxRepository.UpdateAsync(message);
 
                 await HandleAsync(message,stoppingToken);
+
+                message.Status = EProcessStatus.Completed;
+                message.EndTimestamp = DateTime.Now;
+                await outboxRepository.UpdateAsync(message);
 
                 await channel.BasicAckAsync(
                     deliveryTag: args.DeliveryTag,
                     multiple: false,
                     cancellationToken: stoppingToken);
             }
-            catch (OperationCanceledException)
-                when (stoppingToken.IsCancellationRequested)
-            {
-                // The operation was canceled due to the stopping token being triggered.
-            }
             catch (Exception exception)
             {
+                if (message != null)
+                {
+                    message.SetErrorWithRetry(exception);
+                }
+
                 _logger.LogError(
                     exception,
-                    "Error processing message {DeliveryTag} from queue {Queue}",
+                    "Error processing message {DeliveryTag} from queue {Queue}; the message will be requeued",
                     args.DeliveryTag,
                     QueueName);
 
                 await channel.BasicNackAsync(
                     deliveryTag: args.DeliveryTag,
                     multiple: false,
-                    requeue: false,
+                    requeue: true,
                     cancellationToken: stoppingToken);
             }
         }
 
-        protected virtual async Task HandleAsync(TMessage message, CancellationToken cancellationToken)
+        protected virtual async Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken)
         {
             await Task.CompletedTask;
         }
+
+        protected AsyncServiceScope CreateScope() => _scopeFactory.CreateAsyncScope();
     }
 }

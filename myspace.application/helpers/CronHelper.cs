@@ -23,12 +23,18 @@ namespace myspace.application.helpers
         public static DateTime? GetNextRun(string cronExpression, DateTime lastExecutionAt, TimeZoneInfo timeZone)
         {
             var cron = CronExpression.Parse(cronExpression);
+            var lastExecution = lastExecutionAt.Kind switch
+            {
+                DateTimeKind.Utc => new DateTimeOffset(lastExecutionAt),
+                DateTimeKind.Local => new DateTimeOffset(lastExecutionAt),
+                _ => new DateTimeOffset(lastExecutionAt, timeZone.GetUtcOffset(lastExecutionAt))
+            };
 
             return cron.GetNextOccurrence(
-                lastExecutionAt,
+                lastExecution,
                 timeZone,
                 inclusive: false
-            );
+            )?.DateTime;
         }
     }
 

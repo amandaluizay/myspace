@@ -52,14 +52,14 @@ namespace myspace.database
                 entity.Property(message => message.Payload)
                     .IsRequired();
 
-                entity.Property(message => message.LastError)
+                entity.Property(message => message.Error)
                     .HasMaxLength(4000);
 
                 entity.HasIndex(message => new
                 {
-                    message.ProcessedAtUtc,
+                    message.Status,
                     message.NextAttemptAtUtc,
-                    message.CreatedAtUtc
+                    message.CreatedTimestamp
                 });
             });
         }
