@@ -1,17 +1,19 @@
 using myspace.shared.RabbitMQ.interfaces;
+using myspace.shared.RabbitMQ.messages;
+using myspace.shared.Statics;
 using worker.attributes;
 using worker.consumers.@base;
 
 namespace worker.consumers
 {
-    [QueueConsumer("myspace.test")]
-    public sealed class Worker(IRabbitMqConnectionProvider rabbitMqConnectionProvider, IServiceScopeFactory scopeFactory, ILogger<Worker> logger) : ConsumerBase<YourMessageType>(rabbitMqConnectionProvider, scopeFactory, logger)
+    [QueueConsumer(QueuesConfigurations.Names.AddCurrentTasksQueue)]
+    public sealed class Worker(IRabbitMqConnectionProvider rabbitMqConnectionProvider, IServiceScopeFactory scopeFactory, ILogger<Worker> logger) : ConsumerBase<GenerateCurrentTasksMessage>(rabbitMqConnectionProvider, scopeFactory, logger)
     {
-        protected override Task HandleAsync(YourMessageType message, CancellationToken cancellationToken)
+        protected override Task HandleAsync(GenerateCurrentTasksMessage message, CancellationToken cancellationToken)
         {
             logger.LogInformation(
-                "Message received: {Property1}",
-                message.Property1);
+                "Occurrence generation requested for parent task {ParentTaskId}",
+                message.ParentTaskId);
 
             return Task.CompletedTask;
         }

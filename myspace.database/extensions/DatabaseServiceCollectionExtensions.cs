@@ -23,7 +23,7 @@ namespace myspace.database.extensions
                 options.EnableSensitiveDataLogging(false);
             });
 
-            services.AddTransient<IPersonalTaskRepository, PersonalTaskRepository>();
+            services.AddScoped<IPersonalTaskRepository, PersonalTaskRepository>();
             return services;
         }
     }

@@ -1,10 +1,14 @@
 using Microsoft.Extensions.Options;
+using myspace.database.extensions;
 using myspace.shared.RabbitMQ.configuration;
 using myspace.shared.RabbitMQ.interfaces;
 using myspace.shared.RabbitMQ.providers;
 using worker.consumers;
+using worker.publishers;
 
 var builder = Host.CreateApplicationBuilder(args);
+
+builder.Services.AddDatabase();
 
 builder.Services
     .AddOptions<RabbitMqConfig>()
@@ -20,6 +24,7 @@ builder.Services.AddSingleton<
     RabbitMqConnectionProvider>();
 
 builder.Services.AddHostedService<Worker>();
+builder.Services.AddHostedService<OutboxPublisher>();
 
 //builder.Services.AddWindowsService(options =>
 //{

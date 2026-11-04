@@ -4,15 +4,17 @@ using myspace.application.models.results;
 using myspace.database.entities;
 using myspace.database.interfaces;
 using myspace.domain.enums;
-using myspace.shared.RabbitMQ.interfaces;
+using myspace.shared.RabbitMQ.messages;
 using myspace.shared.Statics;
+using System.Text.Json;
 
 namespace myspace.application.services
 {
-    public class PersonalTaskService(IPersonalTaskRepository personalTaskRepository, IRabbitMqService rabbitMqService) : IPersonalTaskService
+    public class PersonalTaskService(IPersonalTaskRepository personalTaskRepository, IRepository<OutboxMessage> outboxRepository) : IPersonalTaskService
     {
         private readonly IPersonalTaskRepository _personalTaskRepository = personalTaskRepository;
-        private readonly IRabbitMqService _rabbitMqService = rabbitMqService;
+        private readonly IRepository<OutboxMessage> _outboxRepository = outboxRepository;
+
         public async Task<PersonalTaskResult> AddPersonalTaskAsync(PersonalTask task)
         {
             task.StartTimestamp ??= DateTime.Now;
@@ -33,12 +35,25 @@ namespace myspace.application.services
         {
             await AddPersonalTaskAsync(task);
 
-            if(task.ParentTaskId == null || task.ParentTaskId == Guid.Empty)
+            if (task.TaskType == ETaskType.Current && (task.ParentTaskId is null || task.ParentTaskId == Guid.Empty))
             {
-                await _rabbitMqService.PublishAsync(QueuesConfigurations.Names.AddCurrentTasksQueue, task);
+                var message = new GenerateCurrentTasksMessage(task.Id);
+                var outboxMessage = new OutboxMessage
+                {
+                    Id = Guid.NewGuid(),
+                    Type = nameof(GenerateCurrentTasksMessage),
+                    RoutingKey = QueuesConfigurations.Names.AddCurrentTasksQueue,
+                    Payload = JsonSerializer.Serialize(message),
+                    CreatedTimestamp = DateTime.UtcNow,
+                    Status = EProcessStatus.New
+                };
+
+                await _outboxRepository.AddAsync(outboxMessage);
             }
 
-            return new PersonalTaskResult(true, "Task added successfully, the others current tasks is being added.");
+            return new PersonalTaskResult(
+                   true,
+                   "Task added successfully; its occurrences were queued for generation.");
         }
 
         public async Task<PersonalTaskResult> UpdatePersonalTaskAsync(PersonalTask task, CancellationToken cancellationToken = default)
