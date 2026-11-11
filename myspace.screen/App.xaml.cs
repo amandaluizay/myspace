@@ -1,7 +1,9 @@
 using System.Windows;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using myspace.application.interfaces;
 using myspace.application.services;
+using myspace.database;
 using myspace.database.extensions;
 using myspace.screen.ViewModels;
 
@@ -22,6 +24,13 @@ public partial class App : Application
             services.AddTransient<MainViewModel>();
             services.AddTransient<MainWindow>();
             _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+
+            using (var scope = _services.CreateScope())
+            {
+                var database = scope.ServiceProvider.GetRequiredService<MySpaceDbContext>();
+                database.Database.Migrate();
+            }
+
             MainWindow = _services.GetRequiredService<MainWindow>();
             MainWindow.Show();
         }

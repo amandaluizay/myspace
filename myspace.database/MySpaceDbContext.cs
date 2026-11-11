@@ -35,6 +35,16 @@ namespace myspace.database
                 .IsUnique()
                 .HasFilter("\"ParentTaskId\" IS NOT NULL");
 
+            modelBuilder.Entity<PersonalTask>()
+                .HasOne(task => task.ParentTask)
+                .WithMany()
+                .HasForeignKey(task => task.ParentTaskId);
+
+            modelBuilder.Entity<PersonalTask>()
+                .HasOne(task => task.RescheduledTask)
+                .WithMany()
+                .HasForeignKey(task => task.RescheduledId);
+
             modelBuilder.Entity<OutboxMessage>(entity =>
             {
                 entity.Property(message => message.Type)

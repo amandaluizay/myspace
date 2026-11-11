@@ -1,4 +1,4 @@
-using System.Text;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using myspace.application.extensions;
 using myspace.database.entities;
@@ -118,15 +118,21 @@ namespace worker.publishers
                         routingKey: message.RoutingKey,
                         mandatory: true,
                         basicProperties: properties,
-                        body: Encoding.UTF8.GetBytes(message.Payload),
+                        body: JsonSerializer.SerializeToUtf8Bytes(message),
                         cancellationToken: cancellationToken);
 
-                    message.Status = EProcessStatus.Queued;
-                    message.ModifiedTimestamp = DateTime.UtcNow;
-                    message.Error = null;
-                    message.NextAttemptAtUtc = null;
-
-                    await outboxRepository.UpdateAsync(message);
+                    var queuedAt = DateTime.UtcNow;
+                    await outboxRepository.Entities
+                        .Where(current =>
+                            current.Id == message.Id &&
+                            (current.Status == EProcessStatus.New || current.Status == EProcessStatus.Error))
+                        .ExecuteUpdateAsync(
+                            setters => setters
+                                .SetProperty(current => current.Status, EProcessStatus.Queued)
+                                .SetProperty(current => current.ModifiedTimestamp, queuedAt)
+                                .SetProperty(current => current.Error, (string?)null)
+                                .SetProperty(current => current.NextAttemptAtUtc, (DateTime?)null),
+                            cancellationToken);
 
                     logger.LogInformation(
                         "Outbox message {OutboxMessageId} published to {RoutingKey}",

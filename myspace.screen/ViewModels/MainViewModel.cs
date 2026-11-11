@@ -274,7 +274,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (string.IsNullOrWhiteSpace(TaskName)) { Feedback = "Enter a task name."; return; }
         var cron = "";
         var startDateTime = StartDateTime;
-        var endDateTime = IsCurrentTask ? null : EndDateTime;
+        var endDateTime = EndDateTime;
         var deadlineDateTime = IsCurrentTask ? null : DeadlineDateTime;
         if (IsCurrentTask)
         {

@@ -558,17 +558,19 @@
                                                              HorizontalAlignment="Stretch"
                                                              AutomationProperties.Name="Start date" />
                             </StackPanel>
+                            <StackPanel Grid.Row="5"
+                                        Grid.Column="0"
+                                        Margin="0,0,0,14"
+                                        Visibility="{Binding IsCurrentTask, Converter={StaticResource BooleanVisibility}}">
+                                <TextBlock Text="END · OPTIONAL" Style="{StaticResource FieldLabelStyle}" />
+                                <controls:DateTimePicker SelectedDateTime="{Binding EndDateTime, Mode=TwoWay}"
+                                                         AutomationProperties.Name="Recurring task end date and time" />
+                            </StackPanel>
                             <StackPanel Grid.Row="5" Margin="0,0,0,14">
                                 <StackPanel.Style>
                                     <Style TargetType="StackPanel">
                                         <Setter Property="Grid.Column" Value="2" />
                                         <Setter Property="Grid.ColumnSpan" Value="1" />
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsCurrentTask}" Value="True">
-                                                <Setter Property="Grid.Column" Value="0" />
-                                                <Setter Property="Grid.ColumnSpan" Value="3" />
-                                            </DataTrigger>
-                                        </Style.Triggers>
                                     </Style>
                                 </StackPanel.Style>
                                 <TextBlock Text="NOTES · OPTIONAL" Style="{StaticResource FieldLabelStyle}" />

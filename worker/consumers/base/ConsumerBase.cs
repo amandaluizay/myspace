@@ -99,7 +99,8 @@ namespace worker.consumers.@base
             BasicDeliverEventArgs args,
             CancellationToken stoppingToken)
         {
-            var outboxRepository = CreateScope().ServiceProvider.GetRequiredService<IRepository<OutboxMessage>>();
+            await using var scope = CreateScope();
+            var outboxRepository = scope.ServiceProvider.GetRequiredService<IRepository<OutboxMessage>>();
             OutboxMessage? message = null;
             try
             {
@@ -130,18 +131,18 @@ namespace worker.consumers.@base
                 if (message != null)
                 {
                     message.SetErrorWithRetry(exception);
+                    await outboxRepository.UpdateAsync(message);
                 }
 
                 _logger.LogError(
                     exception,
-                    "Error processing message {DeliveryTag} from queue {Queue}; the message will be requeued",
+                    "Error processing message {DeliveryTag} from queue {Queue}; retry was scheduled through the outbox",
                     args.DeliveryTag,
                     QueueName);
 
-                await channel.BasicNackAsync(
+                await channel.BasicAckAsync(
                     deliveryTag: args.DeliveryTag,
                     multiple: false,
-                    requeue: true,
                     cancellationToken: stoppingToken);
             }
         }

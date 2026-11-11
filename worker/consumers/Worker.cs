@@ -1,5 +1,7 @@
 using Cronos;
+using myspace.application.extensions;
 using myspace.application.helpers;
+using myspace.application.interfaces;
 using myspace.database.entities;
 using myspace.domain.enums;
 using myspace.shared.RabbitMQ.interfaces;
@@ -7,8 +9,6 @@ using myspace.shared.RabbitMQ.messages;
 using myspace.shared.Statics;
 using worker.attributes;
 using worker.consumers.@base;
-using myspace.application.extensions;
-using myspace.application.interfaces;
 
 namespace worker.consumers
 {
@@ -20,19 +20,19 @@ namespace worker.consumers
         protected override async Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken)
         {
             await using var scope = CreateScope();
-            var taskRepository = scope.ServiceProvider.GetRequiredService<IPersonalTaskService>();
+            var taskService = scope.ServiceProvider.GetRequiredService<IPersonalTaskService>();
 
             var taskMessage = message.ExtractMessage<GenerateCurrentTasksMessage>();
 
-            if(taskMessage == null) {
-
+            if (taskMessage is null)
+            {
                 logger.LogWarning(
                     "Message {MessageId} is not a valid GenerateCurrentTasksMessage; occurrence generation was skipped",
                     message.Id);
                 return;
             }
 
-            var parentTask = await taskRepository.GetTaskByIdAsync(taskMessage.ParentTaskId);
+            var parentTask = await taskService.GetTaskByIdAsync(taskMessage.ParentTaskId);
 
             if (parentTask is null)
             {
@@ -54,11 +54,11 @@ namespace worker.consumers
             var generationLimit = firstOccurrence.AddDays(GenerationWindowInDays);
             var limitYear = firstOccurrence.Year;
 
-            var occurrences = new List<PersonalTask>();
             var previousOccurrence = firstOccurrence;
             var timeZone = TimeZoneInfo.Local;
             var now = DateTime.Now;
-            List<string> errors = new List<string>();
+            var generatedCount = 0;
+            var skippedCount = 0;
 
             try
             {
@@ -67,11 +67,21 @@ namespace worker.consumers
                 {
                     previousOccurrence = nextOccurrence;
 
-                    var result = await taskRepository.AddPersonalTaskAsync(CreateOccurrence(parentTask, nextOccurrence, now));
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    var result = await taskService.AddPersonalTaskAsync(CreateOccurrence(parentTask, nextOccurrence, now));
                     if (!result.IsSuccess)
                     {
-                        errors.Add(result.Message + "; ");
+                        skippedCount++;
+                        logger.LogWarning(
+                            "Occurrence {OccurrenceTimestamp} for parent task {ParentTaskId} was skipped: {Reason}",
+                            nextOccurrence,
+                            taskMessage.ParentTaskId,
+                            result.Message);
+                        continue;
                     }
+
+                    generatedCount++;
                 }
             }
             catch (CronFormatException exception)
@@ -84,8 +94,9 @@ namespace worker.consumers
             }
 
             logger.LogInformation(
-                "Generated {OccurrenceCount} occurrences for parent task {ParentTaskId}",
-                occurrences.Count,
+                "Generated {OccurrenceCount} occurrences and skipped {SkippedCount} for parent task {ParentTaskId}",
+                generatedCount,
+                skippedCount,
                 taskMessage.ParentTaskId);
         }
 
@@ -102,10 +113,19 @@ namespace worker.consumers
             Topic = parentTask.Topic,
             SchedluedCron = parentTask.SchedluedCron,
             StartTimestamp = startTimestamp,
+            EndTimestamp = GetOccurrenceEnd(parentTask, startTimestamp),
             Notes = parentTask.Notes,
             ParentTaskId = parentTask.Id,
             CreatedTimestamp = now,
             ModifiedTimestamp = now
         };
+
+        private static DateTime? GetOccurrenceEnd(PersonalTask parentTask, DateTime occurrenceStart)
+        {
+            if (parentTask.StartTimestamp is not { } parentStart || parentTask.EndTimestamp is not { } parentEnd)
+                return null;
+
+            return occurrenceStart.Add(parentEnd - parentStart);
+        }
     }
 }

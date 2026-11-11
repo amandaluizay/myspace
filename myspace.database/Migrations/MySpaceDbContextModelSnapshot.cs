@@ -17,6 +17,73 @@ namespace myspace.database.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.28");
 
+            modelBuilder.Entity("myspace.database.entities.OutboxMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DeletedTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("EndTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Exchange")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("NextAttemptAtUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RoutingKey")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("StartTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "NextAttemptAtUtc", "CreatedTimestamp");
+
+                    b.ToTable("OutboxMessages");
+                });
+
             modelBuilder.Entity("myspace.database.entities.PersonalTask", b =>
                 {
                     b.Property<Guid>("Id")
@@ -54,10 +121,10 @@ namespace myspace.database.Migrations
                     b.Property<string>("Notes")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid?>("RescheduledId")
+                    b.Property<Guid?>("ParentTaskId")
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid?>("RescheduledTaskId")
+                    b.Property<Guid?>("RescheduledId")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("SchedluedCron")
@@ -77,16 +144,26 @@ namespace myspace.database.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RescheduledTaskId");
+                    b.HasIndex("RescheduledId");
+
+                    b.HasIndex("ParentTaskId", "StartTimestamp")
+                        .IsUnique()
+                        .HasFilter("\"ParentTaskId\" IS NOT NULL");
 
                     b.ToTable("PersonalTasks");
                 });
 
             modelBuilder.Entity("myspace.database.entities.PersonalTask", b =>
                 {
+                    b.HasOne("myspace.database.entities.PersonalTask", "ParentTask")
+                        .WithMany()
+                        .HasForeignKey("ParentTaskId");
+
                     b.HasOne("myspace.database.entities.PersonalTask", "RescheduledTask")
                         .WithMany()
-                        .HasForeignKey("RescheduledTaskId");
+                        .HasForeignKey("RescheduledId");
+
+                    b.Navigation("ParentTask");
 
                     b.Navigation("RescheduledTask");
                 });

@@ -110,9 +110,9 @@ namespace myspace.database.repositories
         {
             endDate ??= startDate.AddMinutes(10);
 
-            return await _dbContext.PersonalTasks.Where(i=> i.StartTimestamp != null &&
-                                                            i.StartTimestamp <= endDate &&
-                                                           (i.EndTimestamp ?? i.StartTimestamp.Value.AddMinutes(10)) >= endDate)
+            return await _dbContext.PersonalTasks.Where(i => i.StartTimestamp != null &&
+                                                             i.StartTimestamp < endDate &&
+                                                            (i.EndTimestamp ?? i.StartTimestamp.Value.AddMinutes(10)) > startDate)
                                                  .ToListAsync(cancellationToken);
         }
 
