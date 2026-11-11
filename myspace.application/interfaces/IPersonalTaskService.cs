@@ -7,6 +7,7 @@ namespace myspace.application.interfaces
     public interface IPersonalTaskService
     {
         Task<PersonalTaskResult> AddPersonalTaskAsync(PersonalTask task);
+        Task<PersonalTask?> GetTaskByIdAsync(Guid taskId);
         Task<IEnumerable<PersonalTask>> GetTodayTasksAsync(CancellationToken cancellationToken = default);
         Task<IEnumerable<PersonalTask>> GetAllTasksAsync(CancellationToken cancellationToken = default);
         Task<int> GetTodayTasksCountAsync(CancellationToken cancellationToken = default);

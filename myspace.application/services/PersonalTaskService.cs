@@ -15,6 +15,11 @@ namespace myspace.application.services
         private readonly IPersonalTaskRepository _personalTaskRepository = personalTaskRepository;
         private readonly IRepository<OutboxMessage> _outboxRepository = outboxRepository;
 
+        public async Task<PersonalTask?> GetTaskByIdAsync(Guid taskId)
+        {
+            return await _personalTaskRepository.GetByIdAsync(taskId);
+        }
+
         public async Task<PersonalTaskResult> AddPersonalTaskAsync(PersonalTask task)
         {
             task.StartTimestamp ??= DateTime.Now;

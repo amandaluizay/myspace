@@ -1,5 +1,6 @@
 ﻿using myspace.database.entities;
 using myspace.domain.enums;
+using System.Text.Json;
 
 namespace myspace.application.extensions
 {
@@ -16,6 +17,21 @@ namespace myspace.application.extensions
             message.NextAttemptAtUtc = DateTime.UtcNow.Add(GetRetryDelay(message.Attempts));
 
             return message;
+        }
+
+        public static T? ExtractMessage<T>(this OutboxMessage message) where T : class
+        {
+            if(message == null)
+            {
+                throw new ArgumentNullException(nameof(message));
+            }
+
+            if (string.IsNullOrWhiteSpace(message.Payload))
+            {
+                throw new InvalidOperationException("Payload is empty.");
+            }
+
+            return JsonSerializer.Deserialize<T>(message.Payload);
         }
 
         private static TimeSpan GetRetryDelay(int attempts)

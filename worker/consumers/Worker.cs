@@ -1,33 +1,44 @@
-using Microsoft.EntityFrameworkCore;
 using Cronos;
 using myspace.application.helpers;
 using myspace.database.entities;
-using myspace.database.interfaces;
 using myspace.domain.enums;
 using myspace.shared.RabbitMQ.interfaces;
 using myspace.shared.RabbitMQ.messages;
 using myspace.shared.Statics;
 using worker.attributes;
 using worker.consumers.@base;
+using myspace.application.extensions;
+using myspace.application.interfaces;
 
 namespace worker.consumers
 {
     [QueueConsumer(QueuesConfigurations.Names.AddCurrentTasksQueue)]
-    public sealed class Worker(IRabbitMqConnectionProvider rabbitMqConnectionProvider, IServiceScopeFactory scopeFactory, ILogger<Worker> logger) : ConsumerBase<GenerateCurrentTasksMessage>(rabbitMqConnectionProvider, scopeFactory, logger)
+    public sealed class Worker(IRabbitMqConnectionProvider rabbitMqConnectionProvider, IServiceScopeFactory scopeFactory, ILogger<Worker> logger) : ConsumerBase(rabbitMqConnectionProvider, scopeFactory, logger)
     {
-        private const int GenerationWindowInDays = 365;
+        private const int GenerationWindowInDays = 180;
 
-        protected override async Task HandleAsync(GenerateCurrentTasksMessage message, CancellationToken cancellationToken)
+        protected override async Task HandleAsync(OutboxMessage message, CancellationToken cancellationToken)
         {
             await using var scope = CreateScope();
-            var taskRepository = scope.ServiceProvider.GetRequiredService<IRepository<PersonalTask>>();
-            var parentTask = await taskRepository.GetByIdAsync(message.ParentTaskId);
+            var taskRepository = scope.ServiceProvider.GetRequiredService<IPersonalTaskService>();
+
+            var taskMessage = message.ExtractMessage<GenerateCurrentTasksMessage>();
+
+            if(taskMessage == null) {
+
+                logger.LogWarning(
+                    "Message {MessageId} is not a valid GenerateCurrentTasksMessage; occurrence generation was skipped",
+                    message.Id);
+                return;
+            }
+
+            var parentTask = await taskRepository.GetTaskByIdAsync(taskMessage.ParentTaskId);
 
             if (parentTask is null)
             {
                 logger.LogWarning(
                     "Parent task {ParentTaskId} was not found; occurrence generation was skipped",
-                    message.ParentTaskId);
+                    taskMessage.ParentTaskId);
                 return;
             }
 
@@ -35,34 +46,32 @@ namespace worker.consumers
             {
                 logger.LogWarning(
                     "Task {ParentTaskId} is not a valid recurring task; occurrence generation was skipped",
-                    message.ParentTaskId);
+                    taskMessage.ParentTaskId);
                 return;
             }
 
             var firstOccurrence = parentTask.StartTimestamp ?? parentTask.CreatedTimestamp;
             var generationLimit = firstOccurrence.AddDays(GenerationWindowInDays);
-            var existingOccurrenceTimestamps = await taskRepository.Entities
-                .AsNoTracking()
-                .Where(task => task.ParentTaskId == parentTask.Id && task.StartTimestamp != null)
-                .Select(task => task.StartTimestamp!.Value)
-                .ToListAsync(cancellationToken);
-            var existingOccurrences = existingOccurrenceTimestamps.ToHashSet();
+            var limitYear = firstOccurrence.Year;
 
             var occurrences = new List<PersonalTask>();
             var previousOccurrence = firstOccurrence;
             var timeZone = TimeZoneInfo.Local;
             var now = DateTime.Now;
+            List<string> errors = new List<string>();
 
             try
             {
                 while (CronHelper.GetNextRun(parentTask.SchedluedCron, previousOccurrence, timeZone) is { } nextOccurrence &&
-                       nextOccurrence <= generationLimit)
+                       nextOccurrence <= generationLimit && nextOccurrence.Year == limitYear)
                 {
                     previousOccurrence = nextOccurrence;
-                    if (!existingOccurrences.Add(nextOccurrence))
-                        continue;
 
-                    occurrences.Add(CreateOccurrence(parentTask, nextOccurrence, now));
+                    var result = await taskRepository.AddPersonalTaskAsync(CreateOccurrence(parentTask, nextOccurrence, now));
+                    if (!result.IsSuccess)
+                    {
+                        errors.Add(result.Message + "; ");
+                    }
                 }
             }
             catch (CronFormatException exception)
@@ -70,19 +79,14 @@ namespace worker.consumers
                 logger.LogWarning(
                     exception,
                     "Task {ParentTaskId} has an invalid cron expression; occurrence generation was skipped",
-                    message.ParentTaskId);
+                    taskMessage.ParentTaskId);
                 return;
-            }
-
-            if (occurrences.Count > 0)
-            {
-                await taskRepository.AddRangeAsync(occurrences);
             }
 
             logger.LogInformation(
                 "Generated {OccurrenceCount} occurrences for parent task {ParentTaskId}",
                 occurrences.Count,
-                message.ParentTaskId);
+                taskMessage.ParentTaskId);
         }
 
         private static PersonalTask CreateOccurrence(
