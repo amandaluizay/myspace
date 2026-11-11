@@ -1,8 +1,6 @@
 using Microsoft.Extensions.Options;
-using Microsoft.EntityFrameworkCore;
 using myspace.application.interfaces;
 using myspace.application.services;
-using myspace.database;
 using myspace.database.extensions;
 using myspace.shared.RabbitMQ.configuration;
 using myspace.shared.RabbitMQ.interfaces;
@@ -12,7 +10,7 @@ using worker.publishers;
 
 var builder = Host.CreateApplicationBuilder(args);
 
-builder.Services.AddDatabase();
+builder.Services.AddDatabase(builder.Configuration);
 builder.Services.AddScoped<IPersonalTaskService, PersonalTaskService>();
 
 builder.Services
@@ -37,11 +35,5 @@ builder.Services.AddHostedService<OutboxPublisher>();
 //});
 
 var host = builder.Build();
-
-await using (var scope = host.Services.CreateAsyncScope())
-{
-    var database = scope.ServiceProvider.GetRequiredService<MySpaceDbContext>();
-    await database.Database.MigrateAsync(CancellationToken.None);
-}
 
 await host.RunAsync(CancellationToken.None);

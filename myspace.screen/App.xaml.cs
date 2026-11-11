@@ -1,9 +1,8 @@
 using System.Windows;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using myspace.application.interfaces;
 using myspace.application.services;
-using myspace.database;
 using myspace.database.extensions;
 using myspace.screen.ViewModels;
 
@@ -18,18 +17,24 @@ public partial class App : Application
         base.OnStartup(e);
         try
         {
+            var environmentName = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT")
+                ?? "Production";
+
+            var configuration = new ConfigurationBuilder()
+                .SetBasePath(AppContext.BaseDirectory)
+                .AddJsonFile("appsettings.json", optional: false)
+                .AddJsonFile($"appsettings.{environmentName}.json", optional: true)
+                .AddEnvironmentVariables()
+                .Build();
+
             var services = new ServiceCollection();
-            services.AddDatabase();
+            services.AddSingleton<IConfiguration>(configuration);
+            services.AddDatabase(configuration);
             services.AddTransient<IPersonalTaskService, PersonalTaskService>();
             services.AddTransient<MainViewModel>();
             services.AddTransient<MainWindow>();
             _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
-
-            using (var scope = _services.CreateScope())
-            {
-                var database = scope.ServiceProvider.GetRequiredService<MySpaceDbContext>();
-                database.Database.Migrate();
-            }
+            _services.MigrateDatabase();
 
             MainWindow = _services.GetRequiredService<MainWindow>();
             MainWindow.Show();

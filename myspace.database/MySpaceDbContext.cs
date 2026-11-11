@@ -29,49 +29,7 @@ namespace myspace.database
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-
-            modelBuilder.Entity<PersonalTask>()
-                .HasIndex(task => new { task.ParentTaskId, task.StartTimestamp })
-                .IsUnique()
-                .HasFilter("\"ParentTaskId\" IS NOT NULL");
-
-            modelBuilder.Entity<PersonalTask>()
-                .HasOne(task => task.ParentTask)
-                .WithMany()
-                .HasForeignKey(task => task.ParentTaskId);
-
-            modelBuilder.Entity<PersonalTask>()
-                .HasOne(task => task.RescheduledTask)
-                .WithMany()
-                .HasForeignKey(task => task.RescheduledId);
-
-            modelBuilder.Entity<OutboxMessage>(entity =>
-            {
-                entity.Property(message => message.Type)
-                    .HasMaxLength(200)
-                    .IsRequired();
-
-                entity.Property(message => message.Exchange)
-                    .HasMaxLength(200)
-                    .IsRequired();
-
-                entity.Property(message => message.RoutingKey)
-                    .HasMaxLength(200)
-                    .IsRequired();
-
-                entity.Property(message => message.Payload)
-                    .IsRequired();
-
-                entity.Property(message => message.Error)
-                    .HasMaxLength(4000);
-
-                entity.HasIndex(message => new
-                {
-                    message.Status,
-                    message.NextAttemptAtUtc,
-                    message.CreatedTimestamp
-                });
-            });
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(MySpaceDbContext).Assembly);
         }
 
         private void ValidatePersonalTasks()

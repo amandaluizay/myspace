@@ -1,5 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.Options;
+using myspace.database.configuration;
 using myspace.database.interfaces;
 using myspace.database.repositories;
 using myspace.database.repositories.shared;
@@ -9,18 +13,29 @@ namespace myspace.database.extensions
     public static class DatabaseServiceCollectionExtensions
     {
         public static IServiceCollection AddDatabase(
-        this IServiceCollection services)
+            this IServiceCollection services,
+            IConfiguration configuration)
         {
-            var databasePath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "MySpace",
-                "myspace.db");
+            services.AddOptions<DatabaseConfig>()
+                .Bind(configuration.GetSection(DatabaseConfig.SectionName))
+                .Validate(
+                    databaseConfig => !string.IsNullOrWhiteSpace(databaseConfig.ConnectionString),
+                    "Database:ConnectionString is required.")
+                .ValidateOnStart();
 
-            Directory.CreateDirectory(Path.GetDirectoryName(databasePath)!);
-
-            services.AddDbContext<MySpaceDbContext>(options =>
+            services.AddDbContext<MySpaceDbContext>((serviceProvider, options) =>
             {
-                options.UseSqlite($"Data Source={databasePath}");
+                var databaseConfig = serviceProvider
+                    .GetRequiredService<IOptions<DatabaseConfig>>()
+                    .Value;
+                var connectionString = Environment.ExpandEnvironmentVariables(databaseConfig.ConnectionString);
+                var connectionStringBuilder = new SqliteConnectionStringBuilder(connectionString);
+                var databasePath = Path.GetFullPath(connectionStringBuilder.DataSource);
+                var databaseDirectory = Path.GetDirectoryName(databasePath)
+                    ?? throw new InvalidOperationException("The MySpace database path is invalid.");
+
+                Directory.CreateDirectory(databaseDirectory);
+                options.UseSqlite(connectionString);
                 options.EnableSensitiveDataLogging(false);
             });
 
