@@ -17,6 +17,57 @@ namespace myspace.database.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.28");
 
+            modelBuilder.Entity("myspace.database.entities.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("DeletedTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(4000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ModifiedTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("PersonalTaskId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ScheduledTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("SentTimestamp")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PersonalTaskId", "ScheduledTimestamp")
+                        .IsUnique();
+
+                    b.HasIndex("Status", "ScheduledTimestamp");
+
+                    b.ToTable("Notifications");
+                });
+
             modelBuilder.Entity("myspace.database.entities.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -151,6 +202,17 @@ namespace myspace.database.Migrations
                         .HasFilter("\"ParentTaskId\" IS NOT NULL");
 
                     b.ToTable("PersonalTasks");
+                });
+
+            modelBuilder.Entity("myspace.database.entities.Notification", b =>
+                {
+                    b.HasOne("myspace.database.entities.PersonalTask", "PersonalTask")
+                        .WithMany()
+                        .HasForeignKey("PersonalTaskId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("PersonalTask");
                 });
 
             modelBuilder.Entity("myspace.database.entities.PersonalTask", b =>

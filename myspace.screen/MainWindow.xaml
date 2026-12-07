@@ -10,7 +10,9 @@
         <Style x:Key="MenuButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="Padding" Value="14,12" />
-            <Setter Property="Margin" Value="0,0,0,10" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
         </Style>
         <Style x:Key="CoralMenuButtonStyle" TargetType="Button" BasedOn="{StaticResource MenuButtonStyle}">
             <Setter Property="Background" Value="{StaticResource CoralBrush}" />
@@ -26,7 +28,7 @@
             <Setter Property="Margin" Value="0,0,14,0" />
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
             <Setter Property="Foreground" Value="{DynamicResource SurfaceForegroundBrush}" />
-            <Setter Property="BorderBrush" Value="{StaticResource OliveBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
         </Style>
         <Style x:Key="WeekdayToggleStyle" TargetType="ToggleButton">
             <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
@@ -46,13 +48,13 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="11"
+                                CornerRadius="9"
                                 Padding="10,7">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentBrush}" /></Trigger>
-                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Frame" Property="Background" Value="{StaticResource PinkBrush}" /><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentDarkBrush}" /><Setter Property="Foreground" Value="{StaticResource InkBrush}" /></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Frame" Property="Background" Value="{StaticResource AccentBrush}" /><Setter TargetName="Frame" Property="BorderBrush" Value="{StaticResource AccentBrush}" /><Setter Property="Foreground" Value="White" /></Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderThickness" Value="2" /></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -61,48 +63,53 @@
         </Style>
     </Window.Resources>
 
-    <Grid>
+    <Grid x:Name="RootBackground">
         <Grid.Background>
-            <DrawingBrush TileMode="Tile" Viewport="0,0,28,28" ViewportUnits="Absolute">
-                <DrawingBrush.Drawing>
-                    <DrawingGroup>
-                        <GeometryDrawing Brush="{StaticResource PageBrush}"><GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,28,28" /></GeometryDrawing.Geometry></GeometryDrawing>
-                        <GeometryDrawing Brush="#26FFB0C4"><GeometryDrawing.Geometry><RectangleGeometry Rect="27,0,1,28" /></GeometryDrawing.Geometry></GeometryDrawing>
-                        <GeometryDrawing Brush="#26FFB0C4"><GeometryDrawing.Geometry><RectangleGeometry Rect="0,27,28,1" /></GeometryDrawing.Geometry></GeometryDrawing>
-                    </DrawingGroup>
-                </DrawingBrush.Drawing>
-            </DrawingBrush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#FFFFE7F0" Offset="0" />
+                <GradientStop Color="#FFE2F4FF" Offset="0.42" />
+                <GradientStop Color="#FFE9DFFF" Offset="0.74" />
+                <GradientStop Color="#FFFFF0C9" Offset="1" />
+            </LinearGradientBrush>
         </Grid.Background>
 
         <controls:AssetSlot Asset="{x:Static config:VisualAssets.OuterWindowBackground}"
                             ShowPlaceholder="False"
-                            Frameless="True" />
+                            Frameless="True"
+                            Opacity="0.08" />
 
-        <Border Margin="26" Background="#34C71767" CornerRadius="9" />
-        <Border Margin="22,22,30,30" Style="{StaticResource WindowPanelStyle}" Background="Transparent">
-            <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="7" Opacity="0.22" Color="#59213F" /></Border.Effect>
+        <Border Margin="25,25,25,27" Background="#24FF97C4" CornerRadius="22" />
+        <Border Margin="20,20,30,30" Style="{StaticResource WindowPanelStyle}" Background="{DynamicResource SurfaceBrush}">
+            <Border.Effect><DropShadowEffect BlurRadius="34" ShadowDepth="10" Opacity="0.22" Color="#33000000" /></Border.Effect>
             <Grid>
                 <Grid.RowDefinitions><RowDefinition Height="54" /><RowDefinition Height="*" /><RowDefinition Height="30" /></Grid.RowDefinitions>
 
                 <controls:AssetSlot Grid.RowSpan="3"
                                     Asset="{x:Static config:VisualAssets.InnerWindowBackground}"
                                     ShowPlaceholder="False"
-                                    Frameless="True" />
+                                    Frameless="True"
+                                    Opacity="0.05" />
 
                 <Border x:Name="InnerNightOverlay"
                         Grid.RowSpan="3"
-                        Background="#A6000000"
+                        Background="#260D0610"
                         Visibility="Collapsed"
                         IsHitTestVisible="False" />
 
-                <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" BorderBrush="{StaticResource InkBrush}" BorderThickness="0,0,0,2" Padding="18,0">
+                <Border Grid.Row="0" Background="{DynamicResource HeaderBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="18,0" CornerRadius="20,20,0,0">
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Width="28" Height="28" Background="White" BorderBrush="{StaticResource OliveBrush}" BorderThickness="2" CornerRadius="4">
-                                <TextBlock Text="M" FontFamily="{StaticResource PixelFont}" FontSize="16" FontWeight="Black" Foreground="{StaticResource OliveBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Border Width="28" Height="28" BorderBrush="Transparent" BorderThickness="0" CornerRadius="7">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#FFFF4F7B" Offset="0" />
+                                        <GradientStop Color="#FFC71767" Offset="1" />
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <TextBlock Text="M" FontFamily="{StaticResource DisplayFont}" FontSize="15" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
-                            <TextBlock Text="MYSPACE.EXE" FontFamily="{StaticResource PixelFont}" Foreground="{StaticResource OliveBrush}" FontSize="18" FontWeight="Bold" Margin="11,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Text="MYSPACE.EXE" FontFamily="{StaticResource PixelFont}" Foreground="{DynamicResource SurfaceForegroundBrush}" FontSize="18" FontWeight="Bold" Margin="11,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <Button x:Name="ThemeToggleButton"
@@ -111,14 +118,14 @@
                                     Click="ThemeToggleButton_Click"
                                     ToolTip="Use night surfaces"
                                     AutomationProperties.Name="Toggle night surfaces" />
-                            <Border Width="12" Height="12" CornerRadius="6" Background="#FFFFE07A" BorderBrush="{StaticResource InkBrush}" BorderThickness="1" Margin="0,0,7,0" />
-                            <Border Width="12" Height="12" CornerRadius="6" Background="#FF9FE6FF" BorderBrush="{StaticResource InkBrush}" BorderThickness="1" Margin="0,0,7,0" />
-                            <Border Width="12" Height="12" CornerRadius="6" Background="White" BorderBrush="{StaticResource InkBrush}" BorderThickness="1" />
+                            <Border Width="12" Height="12" CornerRadius="6" Background="#FFFF5F57" Margin="0,0,7,0" />
+                            <Border Width="12" Height="12" CornerRadius="6" Background="#FFFFBD2E" Margin="0,0,7,0" />
+                            <Border Width="12" Height="12" CornerRadius="6" Background="#FF28C840" />
                         </StackPanel>
                     </Grid>
                 </Border>
 
-                <Grid Grid.Row="1" Margin="22" ClipToBounds="True">
+                <Grid Grid.Row="1" Margin="22,20,22,22" ClipToBounds="True">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="260" /><ColumnDefinition Width="18" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0">
@@ -132,18 +139,18 @@
                                     <controls:AssetSlot Asset="{x:Static config:VisualAssets.TaskMenuBackground}"
                                                         ShowPlaceholder="False"
                                                         Frameless="True" />
-                                    <Border Background="{DynamicResource SurfaceOverlayBrush}" CornerRadius="8" />
+                                    <Border Background="{DynamicResource SurfaceStrongOverlayBrush}" CornerRadius="18" />
                                     <StackPanel Margin="16">
-                                    <TextBlock Text="TASK MENU" Style="{StaticResource EyebrowStyle}" Margin="4,2,0,13" />
-                                    <Button Content="＋  Add task" Command="{Binding AddCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,10" HorizontalContentAlignment="Left" />
+                                    <TextBlock Text="TASKS" Style="{StaticResource EyebrowStyle}" Margin="4,2,0,13" />
+                                    <Button Content="＋  New task" Command="{Binding AddCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,10" HorizontalContentAlignment="Left" />
                                     <Button Content="Today" Command="{Binding TodayCommand}" Style="{StaticResource CoralMenuButtonStyle}" />
                                     <Button Content="Pending" Command="{Binding PendingCommand}" Style="{StaticResource MintMenuButtonStyle}" />
                                     <Button Content="Admin tasks" Click="AdminTasksButton_Click" Style="{StaticResource MenuButtonStyle}" />
                                     <Border Height="1" Background="{StaticResource LineBrush}" Margin="4,5,4,15" />
-                                    <TextBlock Text="WEEK" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBlock Text="WEEKLY VIEW" Style="{StaticResource FieldLabelStyle}" />
                                     <ComboBox ItemsSource="{Binding WindowPeriods}" SelectedItem="{Binding SelectedWindow}" IsEnabled="{Binding IsReady}" AutomationProperties.Name="Week" Margin="0,0,0,8" />
                                     <Button Content="View week" Command="{Binding WindowCommand}" Style="{StaticResource BlueButtonStyle}" Margin="0,0,0,15" />
-                                    <TextBlock Text="UPCOMING PERIOD" Style="{StaticResource FieldLabelStyle}" />
+                                    <TextBlock Text="UPCOMING" Style="{StaticResource FieldLabelStyle}" />
                                     <ComboBox ItemsSource="{Binding NextPeriods}" SelectedItem="{Binding SelectedNextPeriod}" IsEnabled="{Binding IsReady}" AutomationProperties.Name="Upcoming period" Margin="0,0,0,8" />
                                     <Button Content="View upcoming" Command="{Binding NextCommand}" Style="{StaticResource BlueButtonStyle}" />
                                     </StackPanel>
@@ -173,27 +180,27 @@
                                                         Asset="{x:Static config:VisualAssets.MainPanelBackground}"
                                                         ShowPlaceholder="False"
                                                         Frameless="True" />
-                                    <Border Grid.RowSpan="2" Background="{DynamicResource SurfaceStrongOverlayBrush}" CornerRadius="5" />
+                                    <Border Grid.RowSpan="2" Background="{DynamicResource SummaryPanelBrush}" CornerRadius="20" />
                                     <Border x:Name="CalendarDragHandle"
-                                            Background="{StaticResource BlueHeaderBrush}"
-                                            BorderBrush="{StaticResource DarkLineBrush}"
+                                            Background="{DynamicResource BlueHeaderBrush}"
+                                            BorderBrush="{StaticResource LineBrush}"
                                             BorderThickness="0,0,0,1"
                                             Padding="13,0"
                                             Cursor="SizeAll"
                                             PreviewMouseLeftButtonDown="CalendarDragHandle_PreviewMouseLeftButtonDown"
                                             PreviewMouseMove="CalendarDragHandle_PreviewMouseMove">
                                         <Grid>
-                                            <TextBlock Text="Main Panel" FontFamily="{StaticResource DisplayFont}" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+                                            <TextBlock Text="Overview" FontFamily="{StaticResource DisplayFont}" Foreground="{DynamicResource SurfaceForegroundBrush}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
                                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                <Border Width="9" Height="9" Background="{StaticResource AccentBrush}" BorderBrush="{StaticResource InkBrush}" BorderThickness="1" Margin="0,0,5,0" />
-                                                <Border Width="9" Height="9" Background="White" BorderBrush="{StaticResource InkBrush}" BorderThickness="1" />
+                                                <Border Width="7" Height="7" CornerRadius="4" Background="{StaticResource AccentBrush}" Margin="0,0,6,0" />
+                                                <Border Width="7" Height="7" CornerRadius="4" Background="{StaticResource LineBrush}" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
                                     <Grid Grid.Row="1" Margin="25,23,25,25">
                                         <StackPanel>
-                                            <TextBlock Text="TODAY'S SUMMARY" Style="{StaticResource EyebrowStyle}" />
-                                            <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource SurfaceForegroundBrush}" FontFamily="{StaticResource PanelTitleFont}" FontSize="27" FontWeight="Bold" TextWrapping="Wrap" LineHeight="35" Margin="0,7,0,0" />
+                                            <TextBlock Text="TODAY" Style="{StaticResource EyebrowStyle}" />
+                                            <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource SurfaceForegroundBrush}" FontFamily="{StaticResource PanelTitleFont}" FontSize="27" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="35" Margin="0,7,0,0" />
                                         </StackPanel>
                                     </Grid>
                                 </Grid>
@@ -229,6 +236,7 @@
                                                         Margin="0"
                                                         HorizontalAlignment="Stretch"
                                                         VerticalAlignment="Stretch" />
+
                             </Grid>
 
                             <controls:TodayTodoList x:Name="TodoBlock"
@@ -309,7 +317,7 @@
                             <Border Grid.Row="1" Grid.ColumnSpan="3" Panel.ZIndex="10" VerticalAlignment="Stretch" Style="{StaticResource WindowPanelStyle}" Visibility="{Binding ShowList, Converter={StaticResource BooleanVisibility}}">
                                 <Grid>
                                     <Grid.RowDefinitions><RowDefinition Height="44" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                                    <Border Background="{StaticResource HeaderBrush}" BorderBrush="{StaticResource InkBrush}" BorderThickness="0,0,0,1" Padding="15,0">
+                                    <Border Background="{DynamicResource HeaderBrush}" BorderBrush="{StaticResource InkBrush}" BorderThickness="0,0,0,1" Padding="15,0">
                                         <TextBlock Text="{Binding ListTitle}" FontFamily="{StaticResource PanelTitleFont}" Foreground="{StaticResource InkBrush}" FontSize="19" FontWeight="Bold" VerticalAlignment="Center" />
                                     </Border>
                                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -347,9 +355,9 @@
                         </Grid>
                 </Grid>
 
-                <Border Grid.Row="2" Background="{StaticResource InkBrush}" Padding="13,0">
+                <Border Grid.Row="2" Background="#FFF5F5F7" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="13,0" CornerRadius="0,0,20,20">
                     <Grid>
-                        <TextBlock Text="MYSPACE  ·  PERSONAL TASK DESKTOP" FontFamily="{StaticResource UiFont}" Foreground="#FFFFD9EA" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" />
+                        <TextBlock Text="MYSPACE  ·  PERSONAL ORGANIZER" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource MutedBrush}" FontSize="10" FontWeight="SemiBold" VerticalAlignment="Center" />
                     </Grid>
                 </Border>
             </Grid>
@@ -357,7 +365,7 @@
 
         <Grid x:Name="AddTaskModal"
               Panel.ZIndex="100"
-              Background="#8F351428"
+              Background="#66000000"
               Visibility="{Binding ShowEditor, Converter={StaticResource BooleanVisibility}}"
               IsVisibleChanged="AddTaskModal_IsVisibleChanged"
               AutomationProperties.Name="Add task dialog">
@@ -369,7 +377,7 @@
                     Style="{StaticResource WindowPanelStyle}"
                     Background="Transparent">
                 <Border.Effect>
-                    <DropShadowEffect BlurRadius="28" ShadowDepth="8" Opacity="0.42" Color="#351428" />
+                    <DropShadowEffect BlurRadius="42" ShadowDepth="12" Opacity="0.34" Color="#33000000" />
                 </Border.Effect>
                 <Grid IsEnabled="{Binding IsReady}">
                     <Grid.RowDefinitions>
@@ -377,20 +385,20 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <Border Background="{StaticResource PastelYellowBrush}"
-                            BorderBrush="{StaticResource InkBrush}"
-                            BorderThickness="0,0,0,2"
+                    <Border Background="{DynamicResource HeaderBrush}"
+                            BorderBrush="{StaticResource LineBrush}"
+                            BorderThickness="0,0,0,1"
                             Padding="18,0">
                         <Grid>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border Width="24" Height="24" Background="White" BorderBrush="{StaticResource OliveBrush}" BorderThickness="2" CornerRadius="4">
-                                    <TextBlock Text="＋" FontFamily="{StaticResource PixelFont}" FontSize="14" FontWeight="Black" Foreground="{StaticResource OliveBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Border Width="26" Height="26" Background="{StaticResource AccentBrush}" CornerRadius="7">
+                                    <TextBlock Text="＋" FontFamily="{StaticResource UiFont}" FontSize="15" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <TextBlock Text="ADD TASK"
+                                <TextBlock Text="New task"
                                            FontFamily="{StaticResource PixelFont}"
-                                           Foreground="{StaticResource OliveBrush}"
+                                           Foreground="{DynamicResource SurfaceForegroundBrush}"
                                            FontSize="18"
-                                           FontWeight="Bold"
+                                           FontWeight="SemiBold"
                                            Margin="11,0,0,0"
                                            VerticalAlignment="Center" />
                             </StackPanel>
@@ -469,10 +477,10 @@
                             </StackPanel>
                             <Border Grid.Row="3"
                                     Grid.ColumnSpan="3"
-                                    Background="#66FFC8C4"
+                                    Background="#B3ECE3FF"
                                     BorderBrush="{StaticResource LineBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="6"
+                                    CornerRadius="12"
                                     Padding="14"
                                     Margin="0,0,0,14"
                                     Visibility="{Binding IsCurrentTask, Converter={StaticResource BooleanVisibility}}">

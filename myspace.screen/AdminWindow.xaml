@@ -8,16 +8,19 @@
         MinHeight="480"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False">
-    <Grid Margin="14">
+    <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid Margin="0,0,0,10">
-            <TextBlock Text="All tasks" FontSize="20" FontWeight="Bold" VerticalAlignment="Center" />
-            <Button Content="Reload" Click="ReloadButton_Click" HorizontalAlignment="Right" MinWidth="90" />
+        <Grid Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Task administration" FontFamily="{StaticResource DisplayFont}" FontSize="28" FontWeight="SemiBold" />
+                <TextBlock Text="Review and maintain all your tasks in one place." Style="{StaticResource BodyMutedStyle}" Margin="0,4,0,0" />
+            </StackPanel>
+            <Button Content="↻  Reload" Click="ReloadButton_Click" HorizontalAlignment="Right" MinWidth="100" VerticalAlignment="Center" />
         </Grid>
 
         <DataGrid x:Name="TasksGrid"
@@ -34,17 +37,18 @@
                   SelectionUnit="FullRow"
                   FrozenColumnCount="1"
                   HorizontalScrollBarVisibility="Auto"
-                  VerticalScrollBarVisibility="Auto" />
+                  VerticalScrollBarVisibility="Auto"
+                  AlternationCount="2" />
 
-        <Grid Grid.Row="2" Margin="0,12,0,0">
+        <Grid Grid.Row="2" Margin="0,16,0,0">
             <TextBlock x:Name="StatusText"
                        VerticalAlignment="Center"
                        TextWrapping="Wrap"
                        Foreground="#FF6B4917" />
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Save selected" Click="SaveButton_Click" MinWidth="120" Margin="0,0,8,0" />
-                <Button Content="Delete selected" Click="DeleteButton_Click" MinWidth="125" Margin="0,0,8,0" Background="#FFFFC7CF" />
-                <Button Content="Delete all" Click="DeleteAllButton_Click" MinWidth="105" Margin="0,0,8,0" Background="#FFFF8FA3" />
+                <Button Content="Save selected" Click="SaveButton_Click" Style="{StaticResource PrimaryButtonStyle}" MinWidth="120" Margin="0,0,8,0" />
+                <Button Content="Delete selected" Click="DeleteButton_Click" MinWidth="125" Margin="0,0,8,0" Background="#FFFFE8EC" Foreground="#FFC81D3C" />
+                <Button Content="Delete all" Click="DeleteAllButton_Click" MinWidth="105" Margin="0,0,8,0" Background="#FFFF375F" Foreground="White" BorderBrush="#FFFF375F" />
                 <Button Content="Close" Click="CloseButton_Click" MinWidth="90" />
             </StackPanel>
         </Grid>

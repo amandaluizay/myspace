@@ -8,6 +8,7 @@ namespace myspace.database
     {
         public DbSet<PersonalTask> PersonalTasks { get; set; }
         public DbSet<OutboxMessage> OutboxMessages { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
 
         public MySpaceDbContext(DbContextOptions<MySpaceDbContext> options) : base(options)
         {

@@ -28,15 +28,15 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="DayFrame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                        <Border x:Name="DayFrame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="4">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="DayFrame" Property="Background" Value="{StaticResource BlueBrush}" /></Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="DayFrame" Property="BorderBrush" Value="{StaticResource AccentBrush}" /><Setter TargetName="DayFrame" Property="BorderThickness" Value="2" /></Trigger>
                             <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False"><Setter Property="Foreground" Value="#55A78898" /><Setter TargetName="DayFrame" Property="Background" Value="#66FFF5F9" /></DataTrigger>
-                            <DataTrigger Binding="{Binding IsToday}" Value="True"><Setter TargetName="DayFrame" Property="Background" Value="{StaticResource PinkBrush}" /><Setter Property="Foreground" Value="{StaticResource AccentDarkBrush}" /></DataTrigger>
-                            <DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter TargetName="DayFrame" Property="Background" Value="{StaticResource AccentBrush}" /><Setter Property="Foreground" Value="{StaticResource InkBrush}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding IsToday}" Value="True"><Setter TargetName="DayFrame" Property="Background" Value="{StaticResource BlueBrush}" /><Setter Property="Foreground" Value="{StaticResource AccentDarkBrush}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter TargetName="DayFrame" Property="Background" Value="{StaticResource AccentBrush}" /><Setter Property="Foreground" Value="White" /></DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -45,14 +45,12 @@
     </UserControl.Resources>
 
     <Grid ClipToBounds="True">
-        <controls:AssetSlot Asset="{x:Static config:VisualAssets.CalendarBackground}"
-                            ShowPlaceholder="False"
-                            Frameless="True" />
-        <Border Background="#C9FFC8DD"
-                BorderBrush="{StaticResource PastelYellowBrush}"
-                BorderThickness="2"
-                CornerRadius="10"
+        <Border Background="{DynamicResource SurfaceStrongOverlayBrush}"
+                BorderBrush="#99D1D1D6"
+                BorderThickness="1"
+                CornerRadius="20"
                 Padding="11">
+            <Border.Effect><DropShadowEffect Color="#26000000" BlurRadius="22" ShadowDepth="5" Opacity="0.18" /></Border.Effect>
             <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="72" />
@@ -65,20 +63,20 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border Grid.Row="0" Grid.ColumnSpan="3" Background="{StaticResource AccentBrush}" BorderBrush="{StaticResource InkBrush}" BorderThickness="1" CornerRadius="7,7,0,0" Padding="18,0">
+            <Border Grid.Row="0" Grid.ColumnSpan="3" Background="{DynamicResource BlueHeaderBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" CornerRadius="12,12,0,0" Padding="18,0">
                 <Grid>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="{Binding MonthName, RelativeSource={RelativeSource AncestorType=controls:MonthCalendar}}"
                                    FontFamily="{StaticResource HandwrittenFont}"
-                                   Foreground="{StaticResource InkBrush}"
-                                   FontSize="30"
-                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource SurfaceForegroundBrush}"
+                                   FontSize="27"
+                                   FontWeight="SemiBold"
                                    VerticalAlignment="Center" />
                         <TextBlock Text="{Binding YearText, RelativeSource={RelativeSource AncestorType=controls:MonthCalendar}}"
                                    FontFamily="{StaticResource UiFont}"
-                                   Foreground="{StaticResource InkBrush}"
-                                   FontSize="22"
-                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource SurfaceMutedBrush}"
+                                   FontSize="18"
+                                   FontWeight="SemiBold"
                                    Margin="12,3,0,0"
                                    VerticalAlignment="Center" />
                     </StackPanel>
@@ -89,7 +87,7 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="0" Background="{DynamicResource CalendarSurfaceBrush}" BorderBrush="{StaticResource DarkLineBrush}" BorderThickness="1" CornerRadius="0,0,0,7" Padding="9">
+            <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="0" Background="{DynamicResource CalendarSurfaceBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="0,0,0,12" Padding="9">
                 <controls:AssetSlot Asset="{x:Static config:VisualAssets.CalendarElement}"
                                     PlaceholderText="&lt;some element here&gt;" />
             </Border>
@@ -98,8 +96,8 @@
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="7" Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Background="{StaticResource MintBrush}" BorderBrush="{StaticResource DarkLineBrush}" BorderThickness="1,1,0,0" Padding="4">
-                            <TextBlock Text="{Binding}" FontFamily="{StaticResource HandwrittenFont}" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Background="#FFFFEEF4" BorderBrush="{StaticResource LineBrush}" BorderThickness="1,1,0,0" Padding="4">
+                            <TextBlock Text="{Binding}" FontFamily="{StaticResource UiFont}" Foreground="{StaticResource MutedBrush}" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
@@ -119,10 +117,10 @@
                             <Button.Content>
                                 <Grid Width="46" Height="45">
                                     <TextBlock Text="{Binding DayNumber}" HorizontalAlignment="Left" VerticalAlignment="Top" />
-                                    <TextBlock Text="♥"
-                                               Foreground="{StaticResource Y2kRoseBrush}"
+                                    <TextBlock Text="•"
+                                               Foreground="{StaticResource AccentBrush}"
                                                FontFamily="Segoe UI Symbol"
-                                               FontSize="18"
+                                               FontSize="22"
                                                HorizontalAlignment="Right"
                                                VerticalAlignment="Bottom"
                                                Visibility="{Binding HasTasks, Converter={StaticResource BooleanVisibility}}" />

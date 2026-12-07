@@ -93,24 +93,36 @@ public partial class MainWindow : Window
 
         if (_nightSurfacesEnabled)
         {
-            SetSurfaceResource("SurfaceBrush", "#FF17201B");
-            SetSurfaceResource("SurfaceOverlayBrush", "#E617201B");
-            SetSurfaceResource("SurfaceStrongOverlayBrush", "#E617201B");
-            SetSurfaceResource("CalendarSurfaceBrush", "#FF202A23");
-            SetSurfaceResource("SurfaceForegroundBrush", "#FFF4FFF8");
-            SetSurfaceResource("SurfaceMutedBrush", "#FFC2D7C8");
+            SetSurfaceResource("SurfaceBrush", "#FF201A24");
+            SetSurfaceResource("SurfaceOverlayBrush", "#D9241C29");
+            SetSurfaceResource("SurfaceStrongOverlayBrush", "#F4261E2D");
+            SetSurfaceResource("CalendarSurfaceBrush", "#FF2A2130");
+            SetSurfaceResource("SurfaceForegroundBrush", "#FFFFF7FB");
+            SetSurfaceResource("SurfaceMutedBrush", "#FFCDBBC7");
+            SetSurfaceResource("HeaderBrush", "#FF2B222F");
+            SetSurfaceResource("BlueHeaderBrush", "#FF392A3F");
+            SetSurfaceResource("SummaryPanelBrush", "#FF241C29");
+            SetSurfaceResource("TaskHeaderBrush", "#FF4A2B3F");
+            SetSurfaceResource("TodoOverlayBrush", "#B31A141D");
+            RootBackground.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FF171219"));
             InnerNightOverlay.Visibility = Visibility.Visible;
             ThemeToggleButton.Content = "☀";
             ThemeToggleButton.ToolTip = "Use light surfaces";
             return;
         }
 
-        SetSurfaceResource("SurfaceBrush", "#FFFFFBFD");
+        SetSurfaceResource("SurfaceBrush", "#FFFFFDFE");
         SetSurfaceResource("SurfaceOverlayBrush", "#D9FFFBFD");
-        SetSurfaceResource("SurfaceStrongOverlayBrush", "#CFFFFFFD");
-        SetSurfaceResource("CalendarSurfaceBrush", "#FFFFFCF5");
-        SetSurfaceResource("SurfaceForegroundBrush", "#FF351428");
-        SetSurfaceResource("SurfaceMutedBrush", "#FF765568");
+        SetSurfaceResource("SurfaceStrongOverlayBrush", "#F7FFFFFF");
+        SetSurfaceResource("CalendarSurfaceBrush", "#FFFFFCFF");
+        SetSurfaceResource("SurfaceForegroundBrush", "#FF1D1D1F");
+        SetSurfaceResource("SurfaceMutedBrush", "#FF6E6E73");
+        SetSurfaceResource("HeaderBrush", "#FFF7F3FA");
+        SetSurfaceResource("BlueHeaderBrush", "#FFE8F1F4");
+        SetSurfaceResource("TodoOverlayBrush", "#A6FFFDFE");
+        Resources["SummaryPanelBrush"] = CreateSummaryPanelBackground();
+        Resources["TaskHeaderBrush"] = CreateTaskHeaderBackground();
+        RootBackground.Background = CreateLightBackground();
         InnerNightOverlay.Visibility = Visibility.Collapsed;
         ThemeToggleButton.Content = "☾";
         ThemeToggleButton.ToolTip = "Use night surfaces";
@@ -118,6 +130,46 @@ public partial class MainWindow : Window
 
     private void SetSurfaceResource(string key, string color) =>
         Resources[key] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color));
+
+    private static LinearGradientBrush CreateLightBackground()
+    {
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1)
+        };
+        brush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#FFFFE7F0"), 0));
+        brush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#FFE2F4FF"), 0.42));
+        brush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#FFE9DFFF"), 0.74));
+        brush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#FFFFF0C9"), 1));
+        return brush;
+    }
+
+    private static LinearGradientBrush CreateSummaryPanelBackground()
+    {
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 1)
+        };
+        brush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#F8FFFFFF"), 0));
+        brush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#F6EAF8FF"), 0.55));
+        brush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#F6F3ECFF"), 1));
+        return brush;
+    }
+
+    private static LinearGradientBrush CreateTaskHeaderBackground()
+    {
+        var brush = new LinearGradientBrush
+        {
+            StartPoint = new Point(0, 0),
+            EndPoint = new Point(1, 0)
+        };
+        brush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#FFFFDCE8"), 0));
+        brush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#FFFFEAF2"), 0.52));
+        brush.GradientStops.Add(new GradientStop((Color)ColorConverter.ConvertFromString("#FFECE3FF"), 1));
+        return brush;
+    }
 
     private void CalendarDragHandle_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) =>
         _dragStartPoint = e.GetPosition(WorkspaceGrid);
