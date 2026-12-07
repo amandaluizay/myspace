@@ -11,6 +11,7 @@ using worker.publishers;
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddDatabase(builder.Configuration);
+builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddScoped<IPersonalTaskService, PersonalTaskService>();
 
 builder.Services

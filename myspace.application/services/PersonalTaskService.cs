@@ -10,10 +10,14 @@ using System.Text.Json;
 
 namespace myspace.application.services
 {
-    public class PersonalTaskService(IPersonalTaskRepository personalTaskRepository, IRepository<OutboxMessage> outboxRepository) : IPersonalTaskService
+    public class PersonalTaskService(
+        IPersonalTaskRepository personalTaskRepository,
+        IRepository<OutboxMessage> outboxRepository,
+        INotificationService notificationService) : IPersonalTaskService
     {
         private readonly IPersonalTaskRepository _personalTaskRepository = personalTaskRepository;
         private readonly IRepository<OutboxMessage> _outboxRepository = outboxRepository;
+        private readonly INotificationService _notificationService = notificationService;
 
         public async Task<PersonalTask?> GetTaskByIdAsync(Guid taskId)
         {
@@ -32,6 +36,7 @@ namespace myspace.application.services
             }
 
             await _personalTaskRepository.AddAsync(task);
+            await _notificationService.EnsureForTaskAsync(task);
 
             return new PersonalTaskResult(true, "Task added successfully.");
         }
@@ -77,6 +82,7 @@ namespace myspace.application.services
             }
 
             await _personalTaskRepository.UpdateAsync(task);
+            await _notificationService.EnsureForTaskAsync(task, cancellationToken);
             return new PersonalTaskResult(true, "Task updated successfully.");
         }
 
@@ -134,7 +140,9 @@ namespace myspace.application.services
 
         public async Task DeleteTasksAsync(IEnumerable<Guid> tasks, CancellationToken cancellationToken = default)
         {
-            await _personalTaskRepository.DeleteTasksAsync(tasks, cancellationToken);
+            var taskIds = tasks.Distinct().ToArray();
+            await _notificationService.CancelForTasksAsync(taskIds, cancellationToken);
+            await _personalTaskRepository.DeleteTasksAsync(taskIds, cancellationToken);
         }
     }
 }

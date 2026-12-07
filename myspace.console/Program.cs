@@ -19,6 +19,7 @@ if (enableLogging)
 }
 
 builder.Services.AddDatabase(builder.Configuration);
+builder.Services.AddScoped<INotificationService, NotificationService>();
 builder.Services.AddTransient<MainMenu>();
 builder.Services.AddTransient<IPersonalTaskService, PersonalTaskService>();
 

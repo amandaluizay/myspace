@@ -8,12 +8,14 @@ using myspace.application.helpers;
 using myspace.application.interfaces;
 using myspace.database.entities;
 using myspace.domain.enums;
+using myspace.screen.Services;
 
 namespace myspace.screen.ViewModels;
 
 public sealed class MainViewModel : INotifyPropertyChanged
 {
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly NotificationScheduler _notificationScheduler;
     private readonly List<AsyncCommand> _commands = [];
     private string _summary = "Loading your tasks…";
     private string _feedback = "";
@@ -34,9 +36,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private CancellationTokenSource? _feedbackDismissCancellation;
     private Func<IPersonalTaskService, Task<IEnumerable<PersonalTask>>>? _query;
 
-    public MainViewModel(IServiceScopeFactory scopeFactory)
+    public MainViewModel(
+        IServiceScopeFactory scopeFactory,
+        NotificationScheduler notificationScheduler)
     {
         _scopeFactory = scopeFactory;
+        _notificationScheduler = notificationScheduler;
         TodayCommand = Command(() => LoadAsync("Today's tasks", service => service.GetTodayTasksAsync(CancellationToken.None)));
         PendingCommand = Command(() => LoadAsync("Today's pending tasks", service => service.GetTodayPendingTasksAsync(CancellationToken.None)));
         WindowCommand = Command(() => LoadAsync(SelectedWindow == EWindowPeriod.ThisWeek ? "This week" : "Last week", service => service.GetWindowTasksAsync(SelectedWindow, CancellationToken.None)));
@@ -229,6 +234,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
             return;
         }
 
+        await _notificationScheduler.SynchronizeTaskAsync(task.Id);
+
         if (_calendarMonth.HasValue)
             await RefreshCalendarMonthAsync(_calendarMonth.Value);
         if (_query is not null)
@@ -307,6 +314,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 Feedback += " " + string.Join(", ", result.ConflictTasks.Select(conflict => conflict.Name));
             return;
         }
+        await _notificationScheduler.SynchronizeTaskAsync(task.Id);
         ShowEditor = false;
         TaskName = Description = Notes = "";
         TaskType = ETaskType.Casual;

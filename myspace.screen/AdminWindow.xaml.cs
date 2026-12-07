@@ -4,16 +4,21 @@ using System.Windows.Controls;
 using Microsoft.Extensions.DependencyInjection;
 using myspace.application.interfaces;
 using myspace.database.entities;
+using myspace.screen.Services;
 
 namespace myspace.screen;
 
 public partial class AdminWindow : Window
 {
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly NotificationScheduler _notificationScheduler;
 
-    public AdminWindow(IServiceScopeFactory scopeFactory)
+    public AdminWindow(
+        IServiceScopeFactory scopeFactory,
+        NotificationScheduler notificationScheduler)
     {
         _scopeFactory = scopeFactory;
+        _notificationScheduler = notificationScheduler;
         InitializeComponent();
         DataContext = this;
         Loaded += async (_, _) => await LoadTasksAsync();
@@ -69,7 +74,10 @@ public partial class AdminWindow : Window
 
             StatusText.Text = result.Message;
             if (result.IsSuccess)
+            {
+                await _notificationScheduler.SynchronizeTaskAsync(task.Id);
                 await LoadTasksAsync();
+            }
         }
         catch (Exception exception)
         {
@@ -103,6 +111,7 @@ public partial class AdminWindow : Window
         try
         {
             using var scope = _scopeFactory.CreateScope();
+            await _notificationScheduler.CancelTasksAsync([task.Id], CancellationToken.None);
             await scope.ServiceProvider
                 .GetRequiredService<IPersonalTaskService>()
                 .DeleteTasksAsync([task.Id], CancellationToken.None);
@@ -142,6 +151,7 @@ public partial class AdminWindow : Window
         {
             var taskIds = Tasks.Select(task => task.Id).ToArray();
             using var scope = _scopeFactory.CreateScope();
+            await _notificationScheduler.CancelTasksAsync(taskIds, CancellationToken.None);
             await scope.ServiceProvider
                 .GetRequiredService<IPersonalTaskService>()
                 .DeleteTasksAsync(taskIds, CancellationToken.None);

@@ -1,9 +1,11 @@
 using System.Windows;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Windows.AppNotifications;
 using myspace.application.interfaces;
 using myspace.application.services;
 using myspace.database.extensions;
+using myspace.screen.Services;
 using myspace.screen.ViewModels;
 
 namespace myspace.screen;
@@ -11,6 +13,7 @@ namespace myspace.screen;
 public partial class App : Application
 {
     private ServiceProvider? _services;
+    private bool _notificationsRegistered;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -30,14 +33,23 @@ public partial class App : Application
             var services = new ServiceCollection();
             services.AddSingleton<IConfiguration>(configuration);
             services.AddDatabase(configuration);
+            services.AddScoped<INotificationService, NotificationService>();
             services.AddTransient<IPersonalTaskService, PersonalTaskService>();
+            services.AddSingleton<IWindowsNotificationService, WindowsNotificationService>();
+            services.AddSingleton<NotificationScheduler>();
             services.AddTransient<MainViewModel>();
             services.AddTransient<MainWindow>();
             _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
             _services.MigrateDatabase();
 
+            var notificationManager = AppNotificationManager.Default;
+            notificationManager.NotificationInvoked += OnNotificationInvoked;
+            notificationManager.Register();
+            _notificationsRegistered = true;
+
             MainWindow = _services.GetRequiredService<MainWindow>();
             MainWindow.Show();
+            _services.GetRequiredService<NotificationScheduler>().Start();
         }
         catch (Exception exception)
         {
@@ -48,7 +60,38 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        _services?.Dispose();
+        if (_services is not null)
+        {
+            _services
+                .DisposeAsync()
+                .AsTask()
+                .GetAwaiter()
+                .GetResult();
+            _services = null;
+        }
+
+        if (_notificationsRegistered)
+        {
+            var notificationManager = AppNotificationManager.Default;
+            notificationManager.NotificationInvoked -= OnNotificationInvoked;
+            notificationManager.Unregister();
+        }
         base.OnExit(e);
+    }
+
+    private void OnNotificationInvoked(
+        AppNotificationManager sender,
+        AppNotificationActivatedEventArgs args)
+    {
+        Dispatcher.Invoke(() =>
+        {
+            if (MainWindow is null)
+            {
+                return;
+            }
+
+            MainWindow.Show();
+            MainWindow.Activate();
+        });
     }
 }

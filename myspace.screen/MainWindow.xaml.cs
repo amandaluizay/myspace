@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using Microsoft.Extensions.DependencyInjection;
+using myspace.screen.Services;
 using myspace.screen.ViewModels;
 
 namespace myspace.screen;
@@ -22,10 +23,15 @@ public partial class MainWindow : Window
     private bool _todoDragArmed;
     private Point _dragStartPoint;
     private readonly IServiceScopeFactory _scopeFactory;
+    private readonly NotificationScheduler _notificationScheduler;
 
-    public MainWindow(MainViewModel viewModel, IServiceScopeFactory scopeFactory)
+    public MainWindow(
+        MainViewModel viewModel,
+        IServiceScopeFactory scopeFactory,
+        NotificationScheduler notificationScheduler)
     {
         _scopeFactory = scopeFactory;
+        _notificationScheduler = notificationScheduler;
         InitializeComponent();
         DataContext = viewModel;
         MonthCalendarBlock.DisplayMonthChanged += async (_, month) => await viewModel.LoadCalendarMonthAsync(month);
@@ -44,7 +50,7 @@ public partial class MainWindow : Window
         if (DataContext is not MainViewModel viewModel)
             return;
 
-        var adminWindow = new AdminWindow(_scopeFactory) { Owner = this };
+        var adminWindow = new AdminWindow(_scopeFactory, _notificationScheduler) { Owner = this };
         adminWindow.ShowDialog();
         await viewModel.RefreshAfterAdminAsync();
     }
