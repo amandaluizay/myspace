@@ -123,12 +123,12 @@
                     </Grid>
                 </Border>
 
-                <ScrollViewer x:Name="ContentScrollViewer"
-                              Grid.Row="1"
-                              VerticalScrollBarVisibility="Disabled"
-                              HorizontalScrollBarVisibility="Disabled"
-                              VerticalContentAlignment="Stretch">
-                <Grid x:Name="MainContentGrid" Margin="22,20,22,22" ClipToBounds="True">
+                <Grid x:Name="DashboardScaleHost"
+                      Grid.Row="1"
+                      Margin="22,20,22,22"
+                      ClipToBounds="True"
+                      SizeChanged="DashboardScaleHost_SizeChanged">
+                <Grid x:Name="MainContentGrid" ClipToBounds="True">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="260" /><ColumnDefinition Width="18" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
 
                         <StackPanel x:Name="SidebarPanel" Grid.Column="0">
@@ -174,7 +174,6 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
-                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
                             <Border x:Name="CalendarSummaryBlock" Grid.Row="0" Style="{StaticResource WindowPanelStyle}" Background="Transparent" Margin="0,0,10,15">
@@ -210,7 +209,7 @@
                                 </Grid>
                             </Border>
 
-                            <Grid x:Name="CalendarContentBlock" Grid.Row="1" Grid.Column="0" Width="660" HorizontalAlignment="Left" VerticalAlignment="Stretch" Margin="0,0,10,0">
+                            <Grid x:Name="CalendarContentBlock" Grid.Row="1" Grid.Column="0" VerticalAlignment="Stretch" Margin="0,0,10,0">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="126" />
                                     <RowDefinition Height="460" />
@@ -220,16 +219,14 @@
                                     <controls:AssetSlot Grid.Row="0"
                                                         Asset="{x:Static config:VisualAssets.HeaderElement}"
                                                         PlaceholderText="&lt;some element here&gt;"
-                                                        Width="660"
                                                         Height="118"
-                                                        HorizontalAlignment="Left"
+                                                        HorizontalAlignment="Stretch"
                                                         Margin="0,0,0,8" />
 
                                     <controls:MonthCalendar x:Name="MonthCalendarBlock"
                                                             Grid.Row="1"
-                                                            Width="660"
                                                             Height="460"
-                                                            HorizontalAlignment="Left"
+                                                            HorizontalAlignment="Stretch"
                                                             Tasks="{Binding CalendarTasks}" />
 
                                     <controls:AssetSlot Grid.Row="2"
@@ -247,7 +244,6 @@
                                                     Grid.Row="0"
                                                     Grid.RowSpan="2"
                                                     Grid.Column="1"
-                                                    Width="550"
                                                     Height="Auto"
                                                     Margin="0,0,10,0"
                                                     VerticalAlignment="Stretch"
@@ -358,7 +354,7 @@
 
                         </Grid>
                 </Grid>
-                </ScrollViewer>
+                </Grid>
 
                 <Border Grid.Row="2" Background="#FFF5F5F7" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="13,0" CornerRadius="0,0,20,20">
                     <Grid>

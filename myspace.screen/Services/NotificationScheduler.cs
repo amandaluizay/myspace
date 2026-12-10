@@ -34,6 +34,9 @@ public sealed class NotificationScheduler(
         CancellationToken cancellationToken = default) =>
         SynchronizeAsync(personalTaskId, cancellationToken);
 
+    public Task SynchronizeAllAsync(CancellationToken cancellationToken = default) =>
+        SynchronizeAsync(null, cancellationToken);
+
     public async Task CancelTasksAsync(
         IEnumerable<Guid> personalTaskIds,
         CancellationToken cancellationToken = default)

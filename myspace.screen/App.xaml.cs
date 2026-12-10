@@ -34,9 +34,11 @@ public partial class App : Application
             services.AddSingleton<IConfiguration>(configuration);
             services.AddDatabase(configuration);
             services.AddScoped<INotificationService, NotificationService>();
+            services.AddScoped<IRecurringTaskGenerator, RecurringTaskGenerator>();
             services.AddTransient<IPersonalTaskService, PersonalTaskService>();
             services.AddSingleton<IWindowsNotificationService, WindowsNotificationService>();
             services.AddSingleton<NotificationScheduler>();
+            services.AddSingleton<RecurringTaskBackgroundService>();
             services.AddSingleton<LayoutThemeService>();
             services.AddTransient<MainViewModel>();
             services.AddTransient<MainWindow>();
@@ -51,6 +53,8 @@ public partial class App : Application
             MainWindow = _services.GetRequiredService<MainWindow>();
             MainWindow.Show();
             _services.GetRequiredService<NotificationScheduler>().Start();
+            if (configuration.GetValue("RecurringTasks:UseLocalProcessor", true))
+                _services.GetRequiredService<RecurringTaskBackgroundService>().Start();
         }
         catch (Exception exception)
         {
