@@ -31,6 +31,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private DateTime? _startDateTime;
     private DateTime? _endDateTime;
     private DateTime? _deadlineDateTime;
+    private DateTime? _editorOpenedAt;
     private DateTime? _calendarMonth;
     private int _loadVersion;
     private CancellationTokenSource? _feedbackDismissCancellation;
@@ -112,6 +113,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public DateTime? StartDateTime { get => _startDateTime; set => Set(ref _startDateTime, value); }
     public DateTime? EndDateTime { get => _endDateTime; set => Set(ref _endDateTime, value); }
     public DateTime? DeadlineDateTime { get => _deadlineDateTime; set => Set(ref _deadlineDateTime, value); }
+    public DateTime? EditorOpenedAt { get => _editorOpenedAt; private set => Set(ref _editorOpenedAt, value); }
     public string Notes { get; set; } = "";
     public AsyncCommand TodayCommand { get; }
     public AsyncCommand PendingCommand { get; }
@@ -130,7 +132,11 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public Task InitializeAsync() => RunAsync(() => LoadAsync("Today's tasks", service => service.GetTodayTasksAsync(CancellationToken.None)));
 
-    public void OpenAddTaskForDate(DateTime date) => OpenAddTask(date.Date.AddHours(9));
+    public void OpenAddTaskForDate(DateTime date)
+    {
+        var now = DateTime.Now;
+        OpenAddTask(date.Date.AddHours(now.Hour).AddMinutes(now.Minute));
+    }
 
     public Task LoadTasksForDateAsync(DateTime date) => RunAsync(() =>
         LoadAsync(
@@ -139,6 +145,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public Task SetTaskCompletedAsync(PersonalTask task, bool isCompleted) =>
         RunAsync(() => UpdateTaskCompletionAsync(task, isCompleted));
+
+    public Task RescheduleTaskAsync(PersonalTask task, DateTime newStart) =>
+        RunAsync(() => RescheduleTaskCoreAsync(task, newStart));
 
     public Task RefreshAfterAdminAsync() => RunAsync(async () =>
     {
@@ -186,8 +195,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
         var pending = await service.GetTodayPendingTasksCountAsync(CancellationToken.None);
         TodayTasks.Clear();
         foreach (var task in todayTasks) TodayTasks.Add(task);
-        var today = TodayTasks.Count;
-        Summary = $"You have {today} task{(today == 1 ? "" : "s")} today and {pending} pending.";
+        var pendingLabel = pending == 1 ? "pending task" : "pending tasks";
+        Summary = $"You have {pending} {pendingLabel}.";
     }
 
     private async Task LoadAsync(string title, Func<IPersonalTaskService, Task<IEnumerable<PersonalTask>>> query)
@@ -204,7 +213,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
         if (loadVersion != _loadVersion)
             return;
 
-        foreach (var task in tasks) Tasks.Add(task);
+        foreach (var task in tasks
+                     .OrderBy(task => task.StartTimestamp ?? task.LimitTimestamp ?? task.EndTimestamp ?? DateTime.MaxValue)
+                     .ThenBy(task => task.Name))
+            Tasks.Add(task);
         await RefreshSummaryAsync();
     }
 
@@ -245,6 +257,53 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
         FeedbackIsSuccess = true;
         Feedback = isCompleted ? "Task completed." : "Task marked as pending.";
+    }
+
+    private async Task RescheduleTaskCoreAsync(PersonalTask task, DateTime newStart)
+    {
+        Feedback = "";
+        var oldStart = task.StartTimestamp;
+        var oldEnd = task.EndTimestamp;
+        var oldDeadline = task.LimitTimestamp;
+        var oldModified = task.ModifiedTimestamp;
+
+        if (oldStart.HasValue)
+        {
+            var shift = newStart - oldStart.Value;
+            if (task.EndTimestamp.HasValue)
+                task.EndTimestamp = task.EndTimestamp.Value.Add(shift);
+            if (task.LimitTimestamp.HasValue)
+                task.LimitTimestamp = task.LimitTimestamp.Value.Add(shift);
+        }
+
+        task.StartTimestamp = newStart;
+        task.ModifiedTimestamp = DateTime.Now;
+
+        using var scope = _scopeFactory.CreateScope();
+        var result = await scope.ServiceProvider
+            .GetRequiredService<IPersonalTaskService>()
+            .UpdatePersonalTaskAsync(task, CancellationToken.None);
+
+        if (!result.IsSuccess)
+        {
+            task.StartTimestamp = oldStart;
+            task.EndTimestamp = oldEnd;
+            task.LimitTimestamp = oldDeadline;
+            task.ModifiedTimestamp = oldModified;
+            Feedback = result.Message;
+            return;
+        }
+
+        await _notificationScheduler.SynchronizeTaskAsync(task.Id);
+        if (_calendarMonth.HasValue)
+            await RefreshCalendarMonthAsync(_calendarMonth.Value);
+        if (_query is not null)
+            await LoadAsync(ListTitle, _query);
+        else
+            await RefreshSummaryAsync();
+
+        FeedbackIsSuccess = true;
+        Feedback = $"Task rescheduled for {newStart:ddd, MMM d 'at' HH:mm}.";
     }
 
     private void ScheduleFeedbackDismissal(string feedback)
@@ -356,11 +415,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private void OpenAddTask(DateTime? startDateTime = null)
     {
+        EditorOpenedAt = DateTime.Now;
         TaskName = Description = Notes = "";
         TaskType = ETaskType.Casual;
         Topic = ETaskTopic.Other;
-        RecurrenceHour = "09";
-        RecurrenceMinute = "00";
+        RecurrenceHour = EditorOpenedAt.Value.Hour.ToString("00", CultureInfo.InvariantCulture);
+        RecurrenceMinute = EditorOpenedAt.Value.Minute.ToString("00", CultureInfo.InvariantCulture);
         StartDateTime = startDateTime;
         EndDateTime = DeadlineDateTime = null;
         foreach (var day in RecurrenceDays) day.IsSelected = false;

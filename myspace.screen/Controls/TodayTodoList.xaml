@@ -119,6 +119,11 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Grid x:Name="TaskRow" MinHeight="62" Margin="0,0,0,7">
+                                <Grid.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Reschedule…" Click="RescheduleMenuItem_Click" />
+                                    </ContextMenu>
+                                </Grid.ContextMenu>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="38" />
                                     <ColumnDefinition Width="36" />
@@ -146,11 +151,11 @@
                                         <TextBlock x:Name="TaskName" Text="{Binding Name}" FontFamily="{StaticResource UiFont}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource SurfaceForegroundBrush}" TextWrapping="Wrap" />
                                         <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
                                             <TextBlock Text="{Binding Topic}" FontFamily="{StaticResource UiFont}" FontSize="11" Foreground="{StaticResource MutedBrush}" />
-                                            <TextBlock Text="{Binding StartTimestamp, StringFormat='{}{0:HH:mm}'}"
+                                            <TextBlock Text="{Binding StartTimestamp, StringFormat='{}{0:ddd, MMM d · HH:mm}', TargetNullValue='Unscheduled'}"
                                                        FontFamily="{StaticResource UiFont}"
                                                        FontSize="11"
                                                        Foreground="{StaticResource MutedBrush}"
-                                                       Margin="18,0,0,0" />
+                                                       Margin="12,0,0,0" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>

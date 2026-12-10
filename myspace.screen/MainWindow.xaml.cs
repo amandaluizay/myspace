@@ -21,25 +21,37 @@ public partial class MainWindow : Window
 
     private bool _nightSurfacesEnabled;
     private bool _todoDragArmed;
+    private bool _compactLayout;
     private Point _dragStartPoint;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly NotificationScheduler _notificationScheduler;
+    private readonly LayoutThemeService _themeService;
 
     public MainWindow(
         MainViewModel viewModel,
         IServiceScopeFactory scopeFactory,
-        NotificationScheduler notificationScheduler)
+        NotificationScheduler notificationScheduler,
+        LayoutThemeService themeService)
     {
         _scopeFactory = scopeFactory;
         _notificationScheduler = notificationScheduler;
+        _themeService = themeService;
         InitializeComponent();
+        SizeChanged += (_, _) => UpdateResponsiveLayout();
         DataContext = viewModel;
         MonthCalendarBlock.DisplayMonthChanged += async (_, month) => await viewModel.LoadCalendarMonthAsync(month);
         MonthCalendarBlock.DaySelected += async (_, date) => await viewModel.LoadTasksForDateAsync(date);
         MonthCalendarBlock.DayDoubleClicked += (_, date) => viewModel.OpenAddTaskForDate(date);
         TodoBlock.TaskCompletionChanged += async (_, args) => await viewModel.SetTaskCompletedAsync(args.Task, args.IsCompleted);
+        TodoBlock.TaskRescheduleRequested += async (_, args) =>
+        {
+            var dialog = new RescheduleWindow(args.Task) { Owner = this };
+            if (dialog.ShowDialog() == true && dialog.SelectedDateTime.HasValue)
+                await viewModel.RescheduleTaskAsync(args.Task, dialog.SelectedDateTime.Value);
+        };
         Loaded += async (_, _) =>
         {
+            UpdateResponsiveLayout();
             await viewModel.InitializeAsync();
             await viewModel.LoadCalendarMonthAsync(MonthCalendarBlock.DisplayMonth);
         };
@@ -50,7 +62,7 @@ public partial class MainWindow : Window
         if (DataContext is not MainViewModel viewModel)
             return;
 
-        var adminWindow = new AdminWindow(_scopeFactory, _notificationScheduler) { Owner = this };
+        var adminWindow = new AdminWindow(_scopeFactory, _notificationScheduler, _themeService) { Owner = this };
         adminWindow.ShowDialog();
         await viewModel.RefreshAfterAdminAsync();
     }
@@ -195,6 +207,8 @@ public partial class MainWindow : Window
 
     private void TryStartDashboardDrag(MouseEventArgs e, DashboardBlock block, bool canDrag)
     {
+        if (_compactLayout)
+            return;
         if (!canDrag || e.LeftButton != MouseButtonState.Pressed)
             return;
 
@@ -240,6 +254,9 @@ public partial class MainWindow : Window
 
     private void ApplyDashboardOrder()
     {
+        if (_compactLayout)
+            return;
+
         var columns = new[] { WorkspaceSlot0, WorkspaceSlot1, WorkspaceSlot2 };
 
         for (var index = 0; index < _blockOrder.Length; index++)
@@ -267,6 +284,68 @@ public partial class MainWindow : Window
                     break;
             }
         }
+    }
+
+    private void UpdateResponsiveLayout()
+    {
+        var compact = ActualWidth < 1450;
+        MainContentGrid.MinHeight = compact ? 0 : Math.Max(620, ContentScrollViewer.ActualHeight - 42);
+        MainContentGrid.Height = compact ? 1420 : double.NaN;
+        ContentScrollViewer.VerticalScrollBarVisibility = compact
+            ? ScrollBarVisibility.Auto
+            : ScrollBarVisibility.Disabled;
+
+        if (_compactLayout == compact && IsLoaded)
+            return;
+
+        _compactLayout = compact;
+        var contentColumns = MainContentGrid.ColumnDefinitions;
+        contentColumns[0].Width = new GridLength(compact ? 220 : 260);
+
+        if (compact)
+        {
+            WorkspaceGrid.AllowDrop = false;
+            WorkspaceGrid.MinWidth = 660;
+            WorkspaceSlot0.Width = new GridLength(1, GridUnitType.Star);
+            WorkspaceSlot1.Width = new GridLength(0);
+            WorkspaceSlot2.Width = new GridLength(0);
+            WorkspaceGrid.RowDefinitions[1].Height = GridLength.Auto;
+            WorkspaceGrid.RowDefinitions[2].Height = GridLength.Auto;
+
+            Grid.SetRow(CalendarSummaryBlock, 0);
+            Grid.SetColumn(CalendarSummaryBlock, 0);
+            Grid.SetRow(CalendarContentBlock, 1);
+            Grid.SetColumn(CalendarContentBlock, 0);
+            Grid.SetRow(TodoBlock, 2);
+            Grid.SetRowSpan(TodoBlock, 1);
+            Grid.SetColumn(TodoBlock, 0);
+            Grid.SetRow(FeedbackToast, 2);
+            Grid.SetRowSpan(FeedbackToast, 1);
+            Grid.SetColumn(FeedbackToast, 0);
+            TodoBlock.Width = 660;
+            TodoBlock.Height = 620;
+            TodoBlock.Margin = new Thickness(0, 18, 10, 0);
+            CalendarContentBlock.Width = 660;
+            EmptyBlock.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        WorkspaceGrid.AllowDrop = true;
+        WorkspaceGrid.MinWidth = 0;
+        WorkspaceGrid.RowDefinitions[1].Height = new GridLength(1, GridUnitType.Star);
+        WorkspaceGrid.RowDefinitions[2].Height = new GridLength(0);
+        Grid.SetRow(CalendarSummaryBlock, 0);
+        Grid.SetRow(CalendarContentBlock, 1);
+        Grid.SetRow(TodoBlock, 0);
+        Grid.SetRowSpan(TodoBlock, 2);
+        Grid.SetRow(FeedbackToast, 0);
+        Grid.SetRowSpan(FeedbackToast, 2);
+        TodoBlock.Width = 550;
+        TodoBlock.Height = double.NaN;
+        TodoBlock.Margin = new Thickness(0, 0, 10, 0);
+        CalendarContentBlock.Width = 660;
+        EmptyBlock.Visibility = Visibility.Visible;
+        ApplyDashboardOrder();
     }
 
     private enum DashboardBlock

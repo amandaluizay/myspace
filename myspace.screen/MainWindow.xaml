@@ -75,8 +75,7 @@
 
         <controls:AssetSlot Asset="{x:Static config:VisualAssets.OuterWindowBackground}"
                             ShowPlaceholder="False"
-                            Frameless="True"
-                            Opacity="0.08" />
+                            Frameless="True" />
 
         <Border Margin="25,25,25,27" Background="#24FF97C4" CornerRadius="22" />
         <Border Margin="20,20,30,30" Style="{StaticResource WindowPanelStyle}" Background="{DynamicResource SurfaceBrush}">
@@ -87,8 +86,7 @@
                 <controls:AssetSlot Grid.RowSpan="3"
                                     Asset="{x:Static config:VisualAssets.InnerWindowBackground}"
                                     ShowPlaceholder="False"
-                                    Frameless="True"
-                                    Opacity="0.05" />
+                                    Frameless="True" />
 
                 <Border x:Name="InnerNightOverlay"
                         Grid.RowSpan="3"
@@ -125,10 +123,15 @@
                     </Grid>
                 </Border>
 
-                <Grid Grid.Row="1" Margin="22,20,22,22" ClipToBounds="True">
+                <ScrollViewer x:Name="ContentScrollViewer"
+                              Grid.Row="1"
+                              VerticalScrollBarVisibility="Disabled"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalContentAlignment="Stretch">
+                <Grid x:Name="MainContentGrid" Margin="22,20,22,22" ClipToBounds="True">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="260" /><ColumnDefinition Width="18" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0">
+                        <StackPanel x:Name="SidebarPanel" Grid.Column="0">
                             <controls:AssetSlot Asset="{x:Static config:VisualAssets.MainPhoto}"
                                                 PlaceholderText="&lt;some element here&gt;"
                                                 Height="238"
@@ -145,7 +148,7 @@
                                     <Button Content="＋  New task" Command="{Binding AddCommand}" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,10" HorizontalContentAlignment="Left" />
                                     <Button Content="Today" Command="{Binding TodayCommand}" Style="{StaticResource CoralMenuButtonStyle}" />
                                     <Button Content="Pending" Command="{Binding PendingCommand}" Style="{StaticResource MintMenuButtonStyle}" />
-                                    <Button Content="Admin tasks" Click="AdminTasksButton_Click" Style="{StaticResource MenuButtonStyle}" />
+                                    <Button Content="Settings" Click="AdminTasksButton_Click" Style="{StaticResource MenuButtonStyle}" />
                                     <Border Height="1" Background="{StaticResource LineBrush}" Margin="4,5,4,15" />
                                     <TextBlock Text="WEEKLY VIEW" Style="{StaticResource FieldLabelStyle}" />
                                     <ComboBox ItemsSource="{Binding WindowPeriods}" SelectedItem="{Binding SelectedWindow}" IsEnabled="{Binding IsReady}" AutomationProperties.Name="Week" Margin="0,0,0,8" />
@@ -171,6 +174,7 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
                             <Border x:Name="CalendarSummaryBlock" Grid.Row="0" Style="{StaticResource WindowPanelStyle}" Background="Transparent" Margin="0,0,10,15">
@@ -200,7 +204,7 @@
                                     <Grid Grid.Row="1" Margin="25,23,25,25">
                                         <StackPanel>
                                             <TextBlock Text="TODAY" Style="{StaticResource EyebrowStyle}" />
-                                            <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource SurfaceForegroundBrush}" FontFamily="{StaticResource PanelTitleFont}" FontSize="27" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="35" Margin="0,7,0,0" />
+                                            <TextBlock Text="{Binding Summary}" Foreground="{DynamicResource SurfaceForegroundBrush}" FontFamily="{StaticResource UiFont}" FontSize="24" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="32" Margin="0,7,0,0" />
                                         </StackPanel>
                                     </Grid>
                                 </Grid>
@@ -354,6 +358,7 @@
 
                         </Grid>
                 </Grid>
+                </ScrollViewer>
 
                 <Border Grid.Row="2" Background="#FFF5F5F7" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="13,0" CornerRadius="0,0,20,20">
                     <Grid>
@@ -527,7 +532,7 @@
                                     </Style>
                                 </StackPanel.Style>
                                 <TextBlock Text="START · OPTIONAL" Style="{StaticResource FieldLabelStyle}" />
-                                <controls:DateTimePicker SelectedDateTime="{Binding StartDateTime, Mode=TwoWay}" AutomationProperties.Name="Start date and time" />
+                                <controls:DateTimePicker SelectedDateTime="{Binding StartDateTime, Mode=TwoWay}" DefaultTime="{Binding EditorOpenedAt}" AutomationProperties.Name="Start date and time" />
                             </StackPanel>
                             <StackPanel Grid.Row="4" Grid.Column="2" Margin="0,0,0,14">
                                 <StackPanel.Style>
@@ -538,7 +543,7 @@
                                     </Style>
                                 </StackPanel.Style>
                                 <TextBlock Text="END · OPTIONAL" Style="{StaticResource FieldLabelStyle}" />
-                                <controls:DateTimePicker SelectedDateTime="{Binding EndDateTime, Mode=TwoWay}" AutomationProperties.Name="End date and time" />
+                                <controls:DateTimePicker SelectedDateTime="{Binding EndDateTime, Mode=TwoWay}" DefaultTime="{Binding EditorOpenedAt}" AutomationProperties.Name="End date and time" />
                             </StackPanel>
                             <StackPanel Grid.Row="5" Grid.Column="0" Margin="0,0,0,14">
                                 <StackPanel.Style>
@@ -549,7 +554,7 @@
                                     </Style>
                                 </StackPanel.Style>
                                 <TextBlock Text="DEADLINE · OPTIONAL" Style="{StaticResource FieldLabelStyle}" />
-                                <controls:DateTimePicker SelectedDateTime="{Binding DeadlineDateTime, Mode=TwoWay}" AutomationProperties.Name="Deadline date and time" />
+                                <controls:DateTimePicker SelectedDateTime="{Binding DeadlineDateTime, Mode=TwoWay}" DefaultTime="{Binding EditorOpenedAt}" AutomationProperties.Name="Deadline date and time" />
                             </StackPanel>
                             <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,0,0,14">
                                 <StackPanel.Style>
@@ -571,7 +576,7 @@
                                         Margin="0,0,0,14"
                                         Visibility="{Binding IsCurrentTask, Converter={StaticResource BooleanVisibility}}">
                                 <TextBlock Text="END · OPTIONAL" Style="{StaticResource FieldLabelStyle}" />
-                                <controls:DateTimePicker SelectedDateTime="{Binding EndDateTime, Mode=TwoWay}"
+                                <controls:DateTimePicker SelectedDateTime="{Binding EndDateTime, Mode=TwoWay}" DefaultTime="{Binding EditorOpenedAt}"
                                                          AutomationProperties.Name="Recurring task end date and time" />
                             </StackPanel>
                             <StackPanel Grid.Row="5" Margin="0,0,0,14">

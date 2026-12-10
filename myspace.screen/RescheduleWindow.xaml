@@ -1,0 +1,43 @@
+<Window x:Class="myspace.screen.RescheduleWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:myspace.screen.Controls"
+        Title="Reschedule task"
+        Width="480"
+        Height="310"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+    <Grid Margin="26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Reschedule task"
+                   FontFamily="{StaticResource UiFont}"
+                   FontSize="24"
+                   FontWeight="SemiBold" />
+        <TextBlock x:Name="TaskNameText"
+                   Grid.Row="1"
+                   Margin="0,6,0,22"
+                   Style="{StaticResource BodyMutedStyle}" />
+
+        <StackPanel Grid.Row="2">
+            <TextBlock Text="NEW DATE AND TIME" Style="{StaticResource FieldLabelStyle}" />
+            <controls:DateTimePicker x:Name="NewDateTimePicker"
+                                     DefaultTime="{Binding DefaultTime, RelativeSource={RelativeSource AncestorType=Window}}"
+                                     AutomationProperties.Name="New task date and time" />
+            <TextBlock x:Name="ValidationText"
+                       Foreground="#FFC81D3C"
+                       Margin="0,8,0,0" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel" Click="CancelButton_Click" MinWidth="90" Margin="0,0,8,0" />
+            <Button Content="Reschedule" Click="SaveButton_Click" Style="{StaticResource PrimaryButtonStyle}" MinWidth="115" />
+        </StackPanel>
+    </Grid>
+</Window>

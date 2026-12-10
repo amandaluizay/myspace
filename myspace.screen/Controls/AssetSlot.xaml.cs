@@ -38,8 +38,21 @@ public partial class AssetSlot : UserControl
     public AssetSlot()
     {
         InitializeComponent();
-        Loaded += (_, _) => LoadAsset();
+        Loaded += AssetSlot_Loaded;
+        Unloaded += AssetSlot_Unloaded;
     }
+
+    private void AssetSlot_Loaded(object sender, RoutedEventArgs e)
+    {
+        VisualAssets.Changed -= VisualAssets_Changed;
+        VisualAssets.Changed += VisualAssets_Changed;
+        LoadAsset();
+    }
+
+    private void AssetSlot_Unloaded(object sender, RoutedEventArgs e) =>
+        VisualAssets.Changed -= VisualAssets_Changed;
+
+    private void VisualAssets_Changed(object? sender, EventArgs e) => LoadAsset();
 
     public VisualAssets.Asset? Asset
     {
@@ -87,6 +100,7 @@ public partial class AssetSlot : UserControl
             image.Freeze();
 
             ApplyDisplayMode(image, Asset!.Mode);
+            AssetImage.Opacity = Math.Clamp(Asset.Opacity, 0d, 1d);
             Placeholder.Visibility = Visibility.Collapsed;
         }
         catch (IOException)
@@ -105,13 +119,28 @@ public partial class AssetSlot : UserControl
         Frame.BorderThickness = Frameless ? new Thickness(0) : new Thickness(1);
         Frame.CornerRadius = Frameless ? new CornerRadius(0) : new CornerRadius(6);
         AssetImage.Source = null;
+        AssetImage.Opacity = 1d;
         AssetImage.Stretch = Stretch.UniformToFill;
         Placeholder.Visibility = ShowPlaceholder ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private static string? ResolveAssetPath(string? fileName)
+    public static string? ResolveAssetPath(string? fileName)
     {
         if (string.IsNullOrWhiteSpace(fileName)) return null;
+
+        if (Path.IsPathFullyQualified(fileName))
+        {
+            var fullPath = Path.GetFullPath(fileName);
+            var userAssetsDirectory = Path.GetFullPath(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "MySpace",
+                "ThemeAssets"));
+            if (fullPath.StartsWith(userAssetsDirectory + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase) &&
+                File.Exists(fullPath) && SupportedExtensions.Contains(Path.GetExtension(fullPath), StringComparer.OrdinalIgnoreCase))
+                return fullPath;
+
+            return null;
+        }
 
         var assetsDirectory = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "Assets"));
         var directPath = Path.GetFullPath(Path.Combine(assetsDirectory, fileName));
@@ -144,7 +173,8 @@ public partial class AssetSlot : UserControl
                 TileMode = TileMode.Tile,
                 ViewportUnits = BrushMappingMode.Absolute,
                 Viewport = new Rect(0, 0, width, height),
-                Stretch = Stretch.Fill
+                Stretch = Stretch.Fill,
+                Opacity = Math.Clamp(Asset?.Opacity ?? 1d, 0d, 1d)
             };
             return;
         }

@@ -1,11 +1,11 @@
 <Window x:Class="myspace.screen.AdminWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Task administration"
+        Title="Settings"
         Width="1200"
-        Height="680"
-        MinWidth="820"
-        MinHeight="480"
+        Height="760"
+        MinWidth="900"
+        MinHeight="600"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False">
     <Grid Margin="24">
@@ -15,42 +15,143 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid Margin="0,0,0,16">
-            <StackPanel>
-                <TextBlock Text="Task administration" FontFamily="{StaticResource DisplayFont}" FontSize="28" FontWeight="SemiBold" />
-                <TextBlock Text="Review and maintain all your tasks in one place." Style="{StaticResource BodyMutedStyle}" Margin="0,4,0,0" />
-            </StackPanel>
-            <Button Content="↻  Reload" Click="ReloadButton_Click" HorizontalAlignment="Right" MinWidth="100" VerticalAlignment="Center" />
-        </Grid>
+        <StackPanel Margin="0,0,0,16">
+            <TextBlock Text="Settings" FontFamily="{StaticResource UiFont}" FontSize="28" FontWeight="SemiBold" />
+            <TextBlock Text="Manage tasks and personalize the images used throughout MySpace."
+                       Style="{StaticResource BodyMutedStyle}" Margin="0,4,0,0" />
+        </StackPanel>
 
-        <DataGrid x:Name="TasksGrid"
-                  Grid.Row="1"
-                  ItemsSource="{Binding Tasks}"
-                  AutoGenerateColumns="True"
-                  AutoGeneratingColumn="TasksGrid_AutoGeneratingColumn"
-                  CanUserAddRows="False"
-                  CanUserDeleteRows="False"
-                  CanUserReorderColumns="True"
-                  CanUserResizeColumns="True"
-                  CanUserSortColumns="True"
-                  SelectionMode="Single"
-                  SelectionUnit="FullRow"
-                  FrozenColumnCount="1"
-                  HorizontalScrollBarVisibility="Auto"
-                  VerticalScrollBarVisibility="Auto"
-                  AlternationCount="2" />
+        <TabControl Grid.Row="1">
+            <TabItem Header="Admin tasks">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,12">
+                        <TextBlock Text="Review and maintain all tasks." Style="{StaticResource BodyMutedStyle}" VerticalAlignment="Center" />
+                        <Button Content="↻  Reload" Click="ReloadButton_Click" HorizontalAlignment="Right" MinWidth="100" />
+                    </Grid>
+                    <DataGrid x:Name="TasksGrid"
+                              Grid.Row="1"
+                              ItemsSource="{Binding Tasks}"
+                              AutoGenerateColumns="True"
+                              AutoGeneratingColumn="TasksGrid_AutoGeneratingColumn"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              CanUserReorderColumns="True"
+                              CanUserResizeColumns="True"
+                              CanUserSortColumns="True"
+                              SelectionMode="Single"
+                              SelectionUnit="FullRow"
+                              FrozenColumnCount="1"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto"
+                              AlternationCount="2" />
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <Button Content="Save selected" Click="SaveButton_Click" Style="{StaticResource PrimaryButtonStyle}" MinWidth="120" Margin="0,0,8,0" />
+                        <Button Content="Delete selected" Click="DeleteButton_Click" MinWidth="125" Margin="0,0,8,0" Background="#FFFFE8EC" Foreground="#FFC81D3C" />
+                        <Button Content="Delete all" Click="DeleteAllButton_Click" MinWidth="105" Background="#FFFF375F" Foreground="White" BorderBrush="#FFFF375F" />
+                    </StackPanel>
+                </Grid>
+            </TabItem>
 
-        <Grid Grid.Row="2" Margin="0,16,0,0">
-            <TextBlock x:Name="StatusText"
-                       VerticalAlignment="Center"
-                       TextWrapping="Wrap"
-                       Foreground="#FF6B4917" />
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button Content="Save selected" Click="SaveButton_Click" Style="{StaticResource PrimaryButtonStyle}" MinWidth="120" Margin="0,0,8,0" />
-                <Button Content="Delete selected" Click="DeleteButton_Click" MinWidth="125" Margin="0,0,8,0" Background="#FFFFE8EC" Foreground="#FFC81D3C" />
-                <Button Content="Delete all" Click="DeleteAllButton_Click" MinWidth="105" Margin="0,0,8,0" Background="#FFFF375F" Foreground="White" BorderBrush="#FFFF375F" />
-                <Button Content="Close" Click="CloseButton_Click" MinWidth="90" />
-            </StackPanel>
+            <TabItem Header="Layout">
+                <Grid Margin="14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="230" />
+                        <ColumnDefinition Width="18" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Style="{StaticResource PanelStyle}" Padding="14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="SAVED THEMES" Style="{StaticResource FieldLabelStyle}" />
+                            <ListBox x:Name="ThemeList"
+                                     Grid.Row="1"
+                                     DisplayMemberPath="Name"
+                                     SelectionChanged="ThemeList_SelectionChanged"
+                                     Margin="0,6,0,12" />
+                            <StackPanel Grid.Row="2">
+                                <Button Content="＋ New theme" Click="NewThemeButton_Click" Margin="0,0,0,8" />
+                                <Button Content="Delete theme" Click="DeleteThemeButton_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="2" Style="{StaticResource PanelStyle}" Padding="20">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="340" />
+                                <ColumnDefinition Width="24" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel>
+                                <TextBlock Text="THEME NAME" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox x:Name="ThemeNameText" TextChanged="ThemeNameText_TextChanged" Margin="0,0,0,14" />
+
+                                <TextBlock Text="LAYOUT AREA" Style="{StaticResource FieldLabelStyle}" />
+                                <ComboBox x:Name="AssetAreaCombo"
+                                          DisplayMemberPath="Label"
+                                          SelectionChanged="AssetAreaCombo_SelectionChanged"
+                                          Margin="0,0,0,14" />
+
+                                <TextBlock Text="IMAGE" Style="{StaticResource FieldLabelStyle}" />
+                                <ComboBox x:Name="ImageCombo"
+                                          DisplayMemberPath="DisplayName"
+                                          SelectionChanged="ImageCombo_SelectionChanged"
+                                          Margin="0,0,0,8" />
+                                <Button Content="Upload new image…" Click="UploadImageButton_Click" HorizontalAlignment="Left" Margin="0,0,0,14" />
+
+                                <TextBlock Text="DISPLAY MODE" Style="{StaticResource FieldLabelStyle}" />
+                                <ComboBox x:Name="DisplayModeCombo" SelectionChanged="DisplayModeCombo_SelectionChanged" Margin="0,0,0,14" />
+
+                                <TextBlock Text="OPACITY" Style="{StaticResource FieldLabelStyle}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="54" /></Grid.ColumnDefinitions>
+                                    <Slider x:Name="OpacitySlider"
+                                            Minimum="0" Maximum="1" TickFrequency="0.05"
+                                            ValueChanged="OpacitySlider_ValueChanged" />
+                                    <TextBlock x:Name="OpacityText" Grid.Column="1" TextAlignment="Right" VerticalAlignment="Center" />
+                                </Grid>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="LIVE PREVIEW" Style="{StaticResource FieldLabelStyle}" />
+                                <Border Height="360" Margin="0,6,0,10" Background="#FFF4F1F6" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="14" ClipToBounds="True">
+                                    <Grid>
+                                        <Image x:Name="PreviewImage" Stretch="Uniform" Margin="12" />
+                                        <TextBlock x:Name="PreviewPlaceholder" Text="No image selected" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Grid>
+                                </Border>
+                                <TextBlock Text="Changes preview immediately in the main window. Save the theme to keep them."
+                                           Style="{StaticResource BodyMutedStyle}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                                <Button Content="Reset area" Click="ResetAreaButton_Click" Margin="0,0,8,0" />
+                                <Button Content="Save &amp; apply theme" Click="SaveThemeButton_Click" Style="{StaticResource PrimaryButtonStyle}" MinWidth="160" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <Grid Grid.Row="2" Margin="0,14,0,0">
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#FF6B4917" />
+            <Button Content="Close" Click="CloseButton_Click" MinWidth="90" HorizontalAlignment="Right" />
         </Grid>
     </Grid>
 </Window>

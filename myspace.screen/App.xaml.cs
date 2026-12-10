@@ -37,6 +37,7 @@ public partial class App : Application
             services.AddTransient<IPersonalTaskService, PersonalTaskService>();
             services.AddSingleton<IWindowsNotificationService, WindowsNotificationService>();
             services.AddSingleton<NotificationScheduler>();
+            services.AddSingleton<LayoutThemeService>();
             services.AddTransient<MainViewModel>();
             services.AddTransient<MainWindow>();
             _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });

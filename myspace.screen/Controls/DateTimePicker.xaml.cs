@@ -13,6 +13,12 @@ public partial class DateTimePicker : UserControl
         typeof(DateTimePicker),
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnSelectedDateTimeChanged));
 
+    public static readonly DependencyProperty DefaultTimeProperty = DependencyProperty.Register(
+        nameof(DefaultTime),
+        typeof(DateTime?),
+        typeof(DateTimePicker),
+        new PropertyMetadata(null));
+
     private bool _syncing;
 
     public DateTimePicker()
@@ -20,14 +26,20 @@ public partial class DateTimePicker : UserControl
         InitializeComponent();
         HourPart.ItemsSource = Enumerable.Range(0, 24).Select(value => value.ToString("00", CultureInfo.InvariantCulture));
         MinutePart.ItemsSource = Enumerable.Range(0, 60).Select(value => value.ToString("00", CultureInfo.InvariantCulture));
-        HourPart.Text = "09";
-        MinutePart.Text = "00";
+        HourPart.Text = "";
+        MinutePart.Text = "";
     }
 
     public DateTime? SelectedDateTime
     {
         get => (DateTime?)GetValue(SelectedDateTimeProperty);
         set => SetValue(SelectedDateTimeProperty, value);
+    }
+
+    public DateTime? DefaultTime
+    {
+        get => (DateTime?)GetValue(DefaultTimeProperty);
+        set => SetValue(DefaultTimeProperty, value);
     }
 
     private static void OnSelectedDateTimeChanged(DependencyObject dependencyObject, DependencyPropertyChangedEventArgs e)
@@ -43,10 +55,27 @@ public partial class DateTimePicker : UserControl
             picker.HourPart.Text = value.Value.Hour.ToString("00", CultureInfo.InvariantCulture);
             picker.MinutePart.Text = value.Value.Minute.ToString("00", CultureInfo.InvariantCulture);
         }
+        else
+        {
+            picker.HourPart.Text = "";
+            picker.MinutePart.Text = "";
+        }
+        picker.UpdateSelectedDatePresentation();
         picker._syncing = false;
     }
 
-    private void DatePart_SelectedDateChanged(object? sender, EventArgs e) => UpdateSelectedDateTime();
+    private void DatePart_SelectedDateChanged(object? sender, EventArgs e)
+    {
+        if (!_syncing && DatePart.SelectedDate.HasValue &&
+            (string.IsNullOrWhiteSpace(HourPart.Text) || string.IsNullOrWhiteSpace(MinutePart.Text)))
+        {
+            var initialTime = DefaultTime ?? DateTime.Now;
+            HourPart.Text = initialTime.Hour.ToString("00", CultureInfo.InvariantCulture);
+            MinutePart.Text = initialTime.Minute.ToString("00", CultureInfo.InvariantCulture);
+        }
+
+        UpdateSelectedDateTime();
+    }
 
     private void TimePart_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateSelectedDateTime();
 
@@ -77,10 +106,11 @@ public partial class DateTimePicker : UserControl
     {
         _syncing = true;
         DatePart.SelectedDate = null;
-        HourPart.Text = "09";
-        MinutePart.Text = "00";
+        HourPart.Text = "";
+        MinutePart.Text = "";
         _syncing = false;
         SetCurrentValue(SelectedDateTimeProperty, null);
+        UpdateSelectedDatePresentation();
     }
 
     private void UpdateSelectedDateTime()
@@ -96,6 +126,20 @@ public partial class DateTimePicker : UserControl
         SetCurrentValue(SelectedDateTimeProperty, DatePart.SelectedDate.Value.Date.AddHours(hour).AddMinutes(minute));
         HourPart.Text = hour.ToString("00", CultureInfo.InvariantCulture);
         MinutePart.Text = minute.ToString("00", CultureInfo.InvariantCulture);
+        UpdateSelectedDatePresentation();
         _syncing = false;
+    }
+
+    private void UpdateSelectedDatePresentation()
+    {
+        if (!DatePart.SelectedDate.HasValue)
+        {
+            SelectedDateText.Text = "";
+            SelectedDateText.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        SelectedDateText.Text = $"Selected date: {DatePart.SelectedDate.Value:dddd, MMMM d, yyyy}";
+        SelectedDateText.Visibility = Visibility.Visible;
     }
 }

@@ -4,6 +4,10 @@
              xmlns:controls="clr-namespace:myspace.screen.Controls"
              MinHeight="40">
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="46" />
             <ColumnDefinition Width="8" />
@@ -58,5 +62,16 @@
                 Click="ClearButton_Click"
                 ToolTip="Clear date and time"
                 AutomationProperties.Name="Clear date and time" />
+
+        <TextBlock x:Name="SelectedDateText"
+                   Grid.Row="1"
+                   Grid.ColumnSpan="7"
+                   Margin="2,6,0,0"
+                   FontFamily="{StaticResource UiFont}"
+                   FontSize="12"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource SurfaceMutedBrush}"
+                   Visibility="Collapsed"
+                   AutomationProperties.LiveSetting="Polite" />
     </Grid>
 </UserControl>

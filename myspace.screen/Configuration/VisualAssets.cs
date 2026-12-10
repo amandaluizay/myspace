@@ -2,66 +2,64 @@ using myspace.domain.enums;
 
 namespace myspace.screen.Configuration;
 
-/// <summary>
-/// Single place to choose every visual asset and how it is displayed.
-/// Change only the file name and display mode below when replacing an image.
-/// File names are resolved from the myspace.screen/Assets folder.
-/// </summary>
 public static class VisualAssets
 {
-    public enum DisplayMode
+    public enum DisplayMode { Fill, Fit, Stretch, Tile, Center }
+
+    public sealed class Asset(string key, string label, string fileName, DisplayMode mode, double opacity = 1d)
     {
-        /// <summary>Preserves proportion and crops the edges to fill the block.</summary>
-        Fill,
+        public string Key { get; } = key;
+        public string Label { get; } = label;
+        public string DefaultFileName { get; } = fileName;
+        public DisplayMode DefaultMode { get; } = mode;
+        public double DefaultOpacity { get; } = opacity;
+        public string FileName { get; set; } = fileName;
+        public DisplayMode Mode { get; set; } = mode;
+        public double Opacity { get; set; } = opacity;
 
-        /// <summary>Preserves proportion and shows the entire image without cropping.</summary>
-        Fit,
-
-        /// <summary>Distorts the image when necessary to fill the exact block size.</summary>
-        Stretch,
-
-        /// <summary>Repeats the image horizontally and vertically at its original size.</summary>
-        Tile,
-
-        /// <summary>Shows the image at its original size, centered and without repetition.</summary>
-        Center
+        public void Reset()
+        {
+            FileName = DefaultFileName;
+            Mode = DefaultMode;
+            Opacity = DefaultOpacity;
+        }
     }
 
-    public sealed record Asset(string FileName, DisplayMode Mode);
+    public static event EventHandler? Changed;
 
-    // Window layers
-    public static Asset OuterWindowBackground { get; } = new("4", DisplayMode.Tile);
-    public static Asset InnerWindowBackground { get; } = new("outer-window-background.jpeg", DisplayMode.Fill);
+    public static Asset OuterWindowBackground { get; } = new("outer-window", "Outer window background", "4", DisplayMode.Tile, 0.08);
+    public static Asset InnerWindowBackground { get; } = new("inner-window", "Inner window background", "outer-window-background.jpeg", DisplayMode.Fill, 0.05);
+    public static Asset MainPhoto { get; } = new("main-photo", "Main photo", "main-photo.jpeg", DisplayMode.Fill);
+    public static Asset TaskMenuBackground { get; } = new("task-menu", "Task menu background", "", DisplayMode.Fill);
+    public static Asset MainPanelBackground { get; } = new("main-panel", "Overview background", "", DisplayMode.Fill);
+    public static Asset HeaderElement { get; } = new("calendar-header", "Calendar header image", "Novo Projeto (6).png", DisplayMode.Fill);
+    public static Asset AddTaskBackground { get; } = new("add-task-background", "Add task background", "", DisplayMode.Fill);
+    public static Asset AddTaskElement { get; } = new("add-task-element", "Add task side image", "Novo Projeto (7).png", DisplayMode.Fill);
+    public static Asset TodoListBackground { get; } = new("todo-background", "Task list background", "swirle.jpeg", DisplayMode.Fill);
+    public static Asset TodoHeaderElement { get; } = new("todo-header", "Task list header image", "nana final.png", DisplayMode.Fit);
+    public static Asset TodoAccentElement { get; } = new("todo-accent", "Task list accent", "silv.png", DisplayMode.Fit);
+    public static Asset TodoFooterElement { get; } = new("todo-footer", "Task list footer", "gato.png", DisplayMode.Fit);
+    public static Asset CalendarBackground { get; } = new("calendar-background", "Calendar background", "download (53)", DisplayMode.Fill);
+    public static Asset CalendarElement { get; } = new("calendar-element", "Calendar side image", "Novo Projeto (4).png", DisplayMode.Fit);
+    public static Asset CalendarFooterElement { get; } = new("calendar-footer", "Calendar footer", "header-element.png", DisplayMode.Fill);
+    public static Asset FinancialIcon { get; } = new("topic-financial", "Financial topic icon", "", DisplayMode.Fit);
+    public static Asset HealthIcon { get; } = new("topic-health", "Health topic icon", "", DisplayMode.Fit);
+    public static Asset SelfcareIcon { get; } = new("topic-selfcare", "Self-care topic icon", "", DisplayMode.Fit);
+    public static Asset HobbiesIcon { get; } = new("topic-hobbies", "Hobbies topic icon", "", DisplayMode.Fit);
+    public static Asset KnowledgeIcon { get; } = new("topic-knowledge", "Knowledge topic icon", "", DisplayMode.Fit);
+    public static Asset WorkIcon { get; } = new("topic-work", "Work topic icon", "", DisplayMode.Fit);
+    public static Asset OtherIcon { get; } = new("topic-other", "Other topic icon", "", DisplayMode.Fit);
 
-    // Main screen blocks
-    public static Asset MainPhoto { get; } = new("main-photo.jpeg", DisplayMode.Fill);
-    public static Asset TaskMenuBackground { get; } = new("", DisplayMode.Fill);
-    public static Asset MainPanelBackground { get; } = new("", DisplayMode.Fill);
-    public static Asset HeaderElement { get; } = new("Novo Projeto (6).png", DisplayMode.Fill);
+    public static IReadOnlyList<Asset> All { get; } =
+    [
+        OuterWindowBackground, InnerWindowBackground, MainPhoto, TaskMenuBackground,
+        MainPanelBackground, HeaderElement, AddTaskBackground, AddTaskElement,
+        TodoListBackground, TodoHeaderElement, TodoAccentElement, TodoFooterElement,
+        CalendarBackground, CalendarElement, CalendarFooterElement,
+        FinancialIcon, HealthIcon, SelfcareIcon, HobbiesIcon, KnowledgeIcon, WorkIcon, OtherIcon
+    ];
 
-    // Add task modal
-    public static Asset AddTaskBackground { get; } = new("", DisplayMode.Fill);
-    public static Asset AddTaskElement { get; } = new("Novo Projeto (7).png", DisplayMode.Fill);
-
-    // Today's to-do list
-    public static Asset TodoListBackground { get; } = new("swirle.jpeg", DisplayMode.Fill);
-    public static Asset TodoHeaderElement { get; } = new("nana final.png", DisplayMode.Fit);
-    public static Asset TodoAccentElement { get; } = new("silv.png", DisplayMode.Fit);
-    public static Asset TodoFooterElement { get; } = new("gato.png", DisplayMode.Fit);
-
-    // Task topic icons
-    public static Asset FinancialIcon { get; } = new("", DisplayMode.Fit);
-    public static Asset HealthIcon { get; } = new("", DisplayMode.Fit);
-    public static Asset SelfcareIcon { get; } = new("", DisplayMode.Fit);
-    public static Asset HobbiesIcon { get; } = new("", DisplayMode.Fit);
-    public static Asset KnowledgeIcon { get; } = new("", DisplayMode.Fit);
-    public static Asset WorkIcon { get; } = new("", DisplayMode.Fit);
-    public static Asset OtherIcon { get; } = new("", DisplayMode.Fit);
-
-    // Calendar
-    public static Asset CalendarBackground { get; } = new("download (53)", DisplayMode.Fill);
-    public static Asset CalendarElement { get; } = new("Novo Projeto (4).png", DisplayMode.Fit);
-    public static Asset CalendarFooterElement { get; } = new("header-element.png", DisplayMode.Fill);
+    public static void NotifyChanged() => Changed?.Invoke(null, EventArgs.Empty);
 
     public static Asset GetTopicIcon(ETaskTopic topic) => topic switch
     {

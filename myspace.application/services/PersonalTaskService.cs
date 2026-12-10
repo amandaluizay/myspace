@@ -26,9 +26,9 @@ namespace myspace.application.services
 
         public async Task<PersonalTaskResult> AddPersonalTaskAsync(PersonalTask task)
         {
-            task.StartTimestamp ??= DateTime.Now;
-
-            var existingTasks = await _personalTaskRepository.GetConflictTasksAsync(task.StartTimestamp.GetValueOrDefault(), task.EndTimestamp);
+            var existingTasks = task.StartTimestamp.HasValue
+                ? await _personalTaskRepository.GetConflictTasksAsync(task.StartTimestamp.Value, task.EndTimestamp)
+                : [];
 
             if (existingTasks.Any())
             {
@@ -74,7 +74,9 @@ namespace myspace.application.services
 
         public async Task<PersonalTaskResult> UpdatePersonalTaskAsync(PersonalTask task, CancellationToken cancellationToken = default)
         {
-            var existingTasks = await _personalTaskRepository.GetConflictTasksAsync(task.StartTimestamp.GetValueOrDefault(), task.EndTimestamp, cancellationToken);
+            var existingTasks = task.StartTimestamp.HasValue
+                ? await _personalTaskRepository.GetConflictTasksAsync(task.StartTimestamp.Value, task.EndTimestamp, cancellationToken)
+                : [];
 
             if (existingTasks.Any(t => t.Id != task.Id))
             {
