@@ -15,7 +15,7 @@ namespace myspace.database.interfaces
         Task<IEnumerable<PersonalTask>> GetConflictTasksAsync(DateTime startDate, DateTime? endDate = null, CancellationToken cancellationToken = default);
         Task<IEnumerable<PersonalTask>> GetNextPeriodTasksAsync(ENextPeriod eNextPeriod, CancellationToken cancellationToken = default);
         IQueryable<PersonalTask> GetMonthTasksQueryable(int month);
-        Task<IReadOnlyList<Guid>> GetCurrentTaskFamilyIdsAsync(Guid parentTaskId, CancellationToken cancellationToken = default);
+        Task<IReadOnlyList<Guid>> GetCurrentTaskFamilyIdsAsync(Guid taskId, CancellationToken cancellationToken = default);
         Task DeleteTasksAsync(IEnumerable<Guid> tasks, CancellationToken cancellationToken = default);
     }
 }

@@ -143,22 +143,34 @@ namespace myspace.application.services
         public async Task DeleteTasksAsync(IEnumerable<Guid> tasks, CancellationToken cancellationToken = default)
         {
             var taskIds = tasks.Distinct().ToArray();
-            await _notificationService.CancelForTasksAsync(taskIds, cancellationToken);
             await _personalTaskRepository.DeleteTasksAsync(taskIds, cancellationToken);
         }
 
-        public async Task DeleteCurrentTaskAsync(
-            Guid parentTaskId,
+        public async Task QueueTaskDeletionAsync(
+            Guid taskId,
             CancellationToken cancellationToken = default)
         {
-            var taskIds = await GetCurrentTaskFamilyIdsAsync(parentTaskId, cancellationToken);
-            await _notificationService.CancelForTasksAsync(taskIds, cancellationToken);
-            await _personalTaskRepository.DeleteTasksAsync(taskIds, cancellationToken);
+            if (!await _personalTaskRepository.AnyAsync(taskId))
+                return;
+
+            var now = DateTime.UtcNow;
+            var message = new DeleteTaskMessage(taskId);
+            await _outboxRepository.AddAsync(new OutboxMessage
+            {
+                Id = Guid.NewGuid(),
+                Name = nameof(DeleteTaskMessage),
+                Type = nameof(DeleteTaskMessage),
+                RoutingKey = QueuesConfigurations.Names.DeleteTaskQueue,
+                Payload = JsonSerializer.Serialize(message),
+                CreatedTimestamp = now,
+                ModifiedTimestamp = now,
+                Status = EProcessStatus.New
+            });
         }
 
         public Task<IReadOnlyList<Guid>> GetCurrentTaskFamilyIdsAsync(
-            Guid parentTaskId,
+            Guid taskId,
             CancellationToken cancellationToken = default) =>
-            _personalTaskRepository.GetCurrentTaskFamilyIdsAsync(parentTaskId, cancellationToken);
+            _personalTaskRepository.GetCurrentTaskFamilyIdsAsync(taskId, cancellationToken);
     }
 }

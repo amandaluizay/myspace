@@ -33,6 +33,7 @@ public partial class MainWindow : Window
         MainViewModel viewModel,
         IServiceScopeFactory scopeFactory,
         NotificationScheduler notificationScheduler,
+        DeleteTaskBackgroundService deleteTaskBackgroundService,
         LayoutThemeService themeService)
     {
         _scopeFactory = scopeFactory;
@@ -49,6 +50,24 @@ public partial class MainWindow : Window
             var dialog = new RescheduleWindow(args.Task) { Owner = this };
             if (dialog.ShowDialog() == true && dialog.SelectedDateTime.HasValue)
                 await viewModel.RescheduleTaskAsync(args.Task, dialog.SelectedDateTime.Value);
+        };
+        TodoBlock.TaskDeleteRequested += async (_, args) =>
+        {
+            var confirmation = MessageBox.Show(
+                this,
+                $"Delete '{args.Task.Name}' and every task in the same recurrence?",
+                "Delete task",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning,
+                MessageBoxResult.No);
+
+            if (confirmation == MessageBoxResult.Yes)
+                await viewModel.QueueTaskDeletionAsync(args.Task);
+        };
+        deleteTaskBackgroundService.TasksDeleted += async (_, _) =>
+        {
+            var refreshTask = await Dispatcher.InvokeAsync(viewModel.RefreshAfterAdminAsync);
+            await refreshTask;
         };
         Loaded += async (_, _) =>
         {

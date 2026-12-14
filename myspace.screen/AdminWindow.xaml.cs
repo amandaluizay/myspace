@@ -8,7 +8,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Win32;
 using myspace.application.interfaces;
 using myspace.database.entities;
-using myspace.domain.enums;
 using myspace.screen.Configuration;
 using myspace.screen.Controls;
 using myspace.screen.Services;
@@ -124,19 +123,8 @@ public partial class AdminWindow : Window
         {
             using var scope = _scopeFactory.CreateScope();
             var taskService = scope.ServiceProvider.GetRequiredService<IPersonalTaskService>();
-            var isCurrentParent = task.TaskType == ETaskType.Current && !task.ParentTaskId.HasValue;
-            var taskIds = isCurrentParent
-                ? await taskService.GetCurrentTaskFamilyIdsAsync(task.Id, CancellationToken.None)
-                : [task.Id];
-            await _notificationScheduler.CancelTasksAsync(taskIds, CancellationToken.None);
-            if (isCurrentParent)
-                await taskService.DeleteCurrentTaskAsync(task.Id, CancellationToken.None);
-            else
-                await taskService.DeleteTasksAsync(taskIds, CancellationToken.None);
-            await LoadTasksAsync();
-            StatusText.Text = taskIds.Count == 1
-                ? "Task deleted. Its notification was canceled."
-                : $"Task and {taskIds.Count - 1} recurring occurrence(s) deleted. Their notifications were canceled.";
+            await taskService.QueueTaskDeletionAsync(task.Id, CancellationToken.None);
+            StatusText.Text = "Task deletion queued.";
         }
         catch (Exception exception)
         {
@@ -167,10 +155,9 @@ public partial class AdminWindow : Window
             var taskIds = Tasks.Select(task => task.Id).ToArray();
             using var scope = _scopeFactory.CreateScope();
             var taskService = scope.ServiceProvider.GetRequiredService<IPersonalTaskService>();
-            await _notificationScheduler.CancelTasksAsync(taskIds, CancellationToken.None);
-            await taskService.DeleteTasksAsync(taskIds, CancellationToken.None);
-            await LoadTasksAsync();
-            StatusText.Text = "All tasks were deleted.";
+            foreach (var taskId in taskIds)
+                await taskService.QueueTaskDeletionAsync(taskId, CancellationToken.None);
+            StatusText.Text = "All task deletions were queued.";
         }
         catch (Exception exception)
         {

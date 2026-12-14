@@ -122,6 +122,8 @@
                                 <Grid.ContextMenu>
                                     <ContextMenu>
                                         <MenuItem Header="Reschedule…" Click="RescheduleMenuItem_Click" />
+                                        <Separator />
+                                        <MenuItem Header="Delete" Click="DeleteMenuItem_Click" />
                                     </ContextMenu>
                                 </Grid.ContextMenu>
                                 <Grid.ColumnDefinitions>

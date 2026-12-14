@@ -32,6 +32,7 @@ if (enableRabbitMq)
         RabbitMqConnectionProvider>();
 
     builder.Services.AddHostedService<Worker>();
+    builder.Services.AddHostedService<DeleteTaskWorker>();
     builder.Services.AddHostedService<OutboxPublisher>();
 }
 

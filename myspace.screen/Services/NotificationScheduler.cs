@@ -52,7 +52,17 @@ public sealed class NotificationScheduler(
 
             foreach (var notificationId in notificationIds)
             {
-                await _windowsNotificationService.CancelNotification(notificationId.ToString(), "myspace-tasks");
+                try
+                {
+                    await _windowsNotificationService.CancelNotification(notificationId.ToString(), "myspace-tasks");
+                }
+                catch (Exception exception) when (
+                    exception is not OperationCanceledException ||
+                    !cancellationToken.IsCancellationRequested)
+                {
+                    // The database notification is already canceled. A stale or missing
+                    // Windows toast must not prevent the related tasks from being deleted.
+                }
             }
         }
         finally

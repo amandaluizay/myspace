@@ -14,6 +14,7 @@ public partial class TodayTodoList : UserControl
 
     public event EventHandler<TaskCompletionChangedEventArgs>? TaskCompletionChanged;
     public event EventHandler<TaskRescheduleRequestedEventArgs>? TaskRescheduleRequested;
+    public event EventHandler<TaskDeleteRequestedEventArgs>? TaskDeleteRequested;
 
     private void TaskCheckBox_Click(object sender, RoutedEventArgs e)
     {
@@ -34,6 +35,15 @@ public partial class TodayTodoList : UserControl
 
         TaskRescheduleRequested?.Invoke(this, new TaskRescheduleRequestedEventArgs(task));
     }
+
+    private void DeleteMenuItem_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem { Parent: ContextMenu contextMenu } ||
+            contextMenu.PlacementTarget is not FrameworkElement { DataContext: PersonalTask task })
+            return;
+
+        TaskDeleteRequested?.Invoke(this, new TaskDeleteRequestedEventArgs(task));
+    }
 }
 
 public sealed class TaskCompletionChangedEventArgs(PersonalTask task, bool isCompleted) : EventArgs
@@ -43,6 +53,11 @@ public sealed class TaskCompletionChangedEventArgs(PersonalTask task, bool isCom
 }
 
 public sealed class TaskRescheduleRequestedEventArgs(PersonalTask task) : EventArgs
+{
+    public PersonalTask Task { get; } = task;
+}
+
+public sealed class TaskDeleteRequestedEventArgs(PersonalTask task) : EventArgs
 {
     public PersonalTask Task { get; } = task;
 }

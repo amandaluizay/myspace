@@ -149,6 +149,16 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public Task RescheduleTaskAsync(PersonalTask task, DateTime newStart) =>
         RunAsync(() => RescheduleTaskCoreAsync(task, newStart));
 
+    public Task QueueTaskDeletionAsync(PersonalTask task) => RunAsync(async () =>
+    {
+        using var scope = _scopeFactory.CreateScope();
+        await scope.ServiceProvider
+            .GetRequiredService<IPersonalTaskService>()
+            .QueueTaskDeletionAsync(task.Id, CancellationToken.None);
+        FeedbackIsSuccess = true;
+        Feedback = "Task deletion queued.";
+    });
+
     public Task RefreshAfterAdminAsync() => RunAsync(async () =>
     {
         if (_calendarMonth.HasValue)

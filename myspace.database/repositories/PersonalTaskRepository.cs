@@ -143,12 +143,24 @@ namespace myspace.database.repositories
         }
 
         public async Task<IReadOnlyList<Guid>> GetCurrentTaskFamilyIdsAsync(
-            Guid parentTaskId,
-            CancellationToken cancellationToken = default) =>
-            await _dbContext.PersonalTasks
+            Guid taskId,
+            CancellationToken cancellationToken = default)
+        {
+            var selectedTask = await _dbContext.PersonalTasks
+                .AsNoTracking()
+                .Where(task => task.Id == taskId)
+                .Select(task => new { task.Id, task.ParentTaskId })
+                .SingleOrDefaultAsync(cancellationToken);
+
+            if (selectedTask is null)
+                return [];
+
+            var parentTaskId = selectedTask.ParentTaskId ?? selectedTask.Id;
+            return await _dbContext.PersonalTasks
                 .AsNoTracking()
                 .Where(task => task.Id == parentTaskId || task.ParentTaskId == parentTaskId)
                 .Select(task => task.Id)
                 .ToListAsync(cancellationToken);
+        }
     }
 }
