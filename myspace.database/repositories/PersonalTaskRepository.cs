@@ -141,5 +141,14 @@ namespace myspace.database.repositories
                             .Where(task => taskIds.Contains(task.Id))
                             .ExecuteDeleteAsync(cancellationToken);
         }
+
+        public async Task<IReadOnlyList<Guid>> GetCurrentTaskFamilyIdsAsync(
+            Guid parentTaskId,
+            CancellationToken cancellationToken = default) =>
+            await _dbContext.PersonalTasks
+                .AsNoTracking()
+                .Where(task => task.Id == parentTaskId || task.ParentTaskId == parentTaskId)
+                .Select(task => task.Id)
+                .ToListAsync(cancellationToken);
     }
 }

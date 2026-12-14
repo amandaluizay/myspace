@@ -146,5 +146,19 @@ namespace myspace.application.services
             await _notificationService.CancelForTasksAsync(taskIds, cancellationToken);
             await _personalTaskRepository.DeleteTasksAsync(taskIds, cancellationToken);
         }
+
+        public async Task DeleteCurrentTaskAsync(
+            Guid parentTaskId,
+            CancellationToken cancellationToken = default)
+        {
+            var taskIds = await GetCurrentTaskFamilyIdsAsync(parentTaskId, cancellationToken);
+            await _notificationService.CancelForTasksAsync(taskIds, cancellationToken);
+            await _personalTaskRepository.DeleteTasksAsync(taskIds, cancellationToken);
+        }
+
+        public Task<IReadOnlyList<Guid>> GetCurrentTaskFamilyIdsAsync(
+            Guid parentTaskId,
+            CancellationToken cancellationToken = default) =>
+            _personalTaskRepository.GetCurrentTaskFamilyIdsAsync(parentTaskId, cancellationToken);
     }
 }
