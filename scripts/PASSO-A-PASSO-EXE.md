@@ -44,39 +44,23 @@ dotnet restore .\myspace.screen\myspace.screen.csproj
 
 Espere aparecer uma mensagem indicando que o restore terminou. Se aparecer `error`, não avance.
 
-## 4. Criar a variável com a pasta de saída
+## 4. Conferir a pasta de saída
 
-Rode:
-
-```powershell
-$publishDirectory = [System.IO.Path]::GetFullPath(".\release\MySpace-win-x64")
-```
-
-Veja o caminho calculado:
-
-```powershell
-$publishDirectory
-```
-
-Ele deve terminar em:
+Não é necessário criar variável no PowerShell. A publicação será gravada diretamente neste caminho:
 
 ```text
-myspace\release\MySpace-win-x64
+C:\Users\amanda\source\repos\myspace\release\MySpace-win-x64
 ```
+
+A pasta ainda não precisa existir. O comando de publicação do passo 6 irá criá-la.
 
 ## 5. Remover somente uma publicação antiga
 
-Primeiro, confira novamente o caminho que será removido:
+Rode exatamente este comando:
 
 ```powershell
-$publishDirectory
-```
-
-Se estiver correto, rode:
-
-```powershell
-if (Test-Path -LiteralPath $publishDirectory) {
-    Remove-Item -LiteralPath $publishDirectory -Recurse -Force
+if (Test-Path -LiteralPath "C:\Users\amanda\source\repos\myspace\release\MySpace-win-x64") {
+    Remove-Item -LiteralPath "C:\Users\amanda\source\repos\myspace\release\MySpace-win-x64" -Recurse -Force
 }
 ```
 
@@ -84,18 +68,10 @@ Esse comando não mexe no código. Ele remove somente uma pasta de publicação 
 
 ## 6. Publicar o aplicativo desktop V2
 
-Rode este comando inteiro:
+Rode esta linha inteira como um único comando:
 
 ```powershell
-dotnet publish .\myspace.screen\myspace.screen.csproj `
-    --configuration Release `
-    --runtime win-x64 `
-    --self-contained true `
-    --output $publishDirectory `
-    -p:WindowsAppSDKSelfContained=true `
-    -p:PublishSingleFile=false `
-    -p:DebugType=None `
-    -p:DebugSymbols=false
+dotnet publish "C:\Users\amanda\source\repos\myspace\myspace.screen\myspace.screen.csproj" --configuration Release --runtime win-x64 --self-contained true --output "C:\Users\amanda\source\repos\myspace\release\MySpace-win-x64" -p:WindowsAppSDKSelfContained=true -p:PublishSingleFile=false -p:DebugType=None -p:DebugSymbols=false
 ```
 
 O que essas opções fazem:
@@ -114,7 +90,7 @@ Se aparecer `Build succeeded` ou a publicação terminar sem `error`, avance.
 Rode:
 
 ```powershell
-Test-Path -LiteralPath (Join-Path $publishDirectory "myspace.screen.exe")
+Test-Path -LiteralPath "C:\Users\amanda\source\repos\myspace\release\MySpace-win-x64\myspace.screen.exe"
 ```
 
 O resultado precisa ser:
@@ -126,7 +102,7 @@ True
 Veja os arquivos publicados:
 
 ```powershell
-Get-ChildItem -LiteralPath $publishDirectory
+Get-ChildItem -LiteralPath "C:\Users\amanda\source\repos\myspace\release\MySpace-win-x64"
 ```
 
 ## 8. Conferir a configuração da V2
@@ -134,7 +110,7 @@ Get-ChildItem -LiteralPath $publishDirectory
 Rode:
 
 ```powershell
-Get-Content -LiteralPath (Join-Path $publishDirectory "appsettings.json")
+Get-Content -LiteralPath "C:\Users\amanda\source\repos\myspace\release\MySpace-win-x64\appsettings.json"
 ```
 
 O arquivo precisa conter:
@@ -152,7 +128,7 @@ Isso confirma que o desktop processará as filas localmente, sem precisar inicia
 Rode:
 
 ```powershell
-Test-Path -LiteralPath (Join-Path $publishDirectory "worker.exe")
+Test-Path -LiteralPath "C:\Users\amanda\source\repos\myspace\release\MySpace-win-x64\myspace.worker.exe"
 ```
 
 O resultado precisa ser:
@@ -168,7 +144,7 @@ O código do RabbitMQ e o projeto worker continuam no repositório. Eles apenas 
 Rode:
 
 ```powershell
-& (Join-Path $publishDirectory "myspace.screen.exe")
+& "C:\Users\amanda\source\repos\myspace\release\MySpace-win-x64\myspace.screen.exe"
 ```
 
 No aplicativo publicado, teste pelo menos:
