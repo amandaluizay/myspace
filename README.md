@@ -146,8 +146,6 @@ dotnet restore .\myspace.screen\myspace.screen.csproj
 dotnet run --project .\myspace.screen\myspace.screen.csproj --runtime win-x64
 ```
 
-O processo manual usado para gerar o pacote está documentado em [scripts/PASSO-A-PASSO-EXE.md](scripts/PASSO-A-PASSO-EXE.md).
-
 ### 🧱 Estrutura da solução
 
 | Projeto | Responsabilidade |
@@ -289,8 +287,6 @@ cd myspace
 dotnet restore .\myspace.screen\myspace.screen.csproj
 dotnet run --project .\myspace.screen\myspace.screen.csproj --runtime win-x64
 ```
-
-The manual publishing workflow is documented in [scripts/PASSO-A-PASSO-EXE.md](scripts/PASSO-A-PASSO-EXE.md).
 
 ### 🧱 Solution structure
 
